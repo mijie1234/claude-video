@@ -1,0 +1,21 @@
+{
+  "name": "little-explorer-world",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Little Explorer World - a bilingual (Bahasa Melayu / English) 3D educational adventure game for children aged 3-6",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "build:single": "vite build --mode single",
+    "preview": "vite preview --host"
+  },
+  "dependencies": {
+    "@fontsource/baloo-2": "^5.0.0",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0",
+    "vite-plugin-singlefile": "^2.0.0"
+  }
+}

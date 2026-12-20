@@ -1,0 +1,155 @@
+// Adventure Map: five floating 3D island worlds with missions, stars and unlocking.
+import { el, btn, modal, toast, confetti } from '../ui.js';
+import { t } from '../i18n.js';
+import { speak, sfx, stopSpeech } from '../audio.js';
+import { WORLDS } from '../data.js';
+import { state } from '../state.js';
+import { scene3d } from '../scene3d.js';
+import { runQuiz } from './quiz.js';
+import {
+  worldUnlocked, worldDone, worldStars, missionUnlocked, currentWorldIndex, awardMission,
+} from '../rewards.js';
+
+export function mountMap(root, { go, params = {} }) {
+  const screen = el('div', { class: 'screen map' });
+  root.append(screen);
+  let cleanupQuiz = null;
+  let offFrame = null;
+  let panel = null;
+  let labels = [];
+
+  function worldsForScene() {
+    const cur = currentWorldIndex();
+    return WORLDS.map((w, i) => ({ id: w.id, theme: w.theme, color: w.color, locked: !worldUnlocked(i), current: i === cur }));
+  }
+
+  function showMap(celebrate = null) {
+    cleanupQuiz?.(); cleanupQuiz = null;
+    screen.innerHTML = '';
+    const total = el('span', { class: 'star-count' }, String(state.totalStars()));
+    const top = el('div', { class: 'topbar' },
+      btn('', () => go('menu'), { cls: 'round back', icon: '🏠', title: t('home') }),
+      el('div', { class: 'top-title' }, t('mapTitle')),
+      el('div', { class: 'pill static' }, el('span', { class: 'btn-icon' }, '⭐'), total));
+    const tip = el('div', { class: 'map-tip' }, t('mapTip'));
+    screen.append(top, tip);
+
+    labels = WORLDS.map((w, i) => {
+      const unlocked = worldUnlocked(i);
+      const stars = worldStars(i);
+      const max = w.missions.length * 3;
+      const lb = el('button', { class: 'island-label' + (unlocked ? '' : ' locked') + (worldDone(i) ? ' done' : ''), type: 'button' },
+        el('span', { class: 'il-name' }, (unlocked ? '' : '🔒 ') + t(w.id)),
+        el('span', { class: 'il-stars' }, `⭐ ${stars}/${max}`));
+      lb.addEventListener('click', () => openWorld(i));
+      screen.append(lb);
+      return lb;
+    });
+
+    if (scene3d.ok) {
+      scene3d.buildMap(worldsForScene(), (id, i) => { sfx.play('tap'); openWorld(i); });
+      scene3d.setMode('map');
+      offFrame?.();
+      offFrame = scene3d.onFrame(() => {
+        labels.forEach((lb, i) => {
+          const p = scene3d.islandScreenPos(i);
+          if (!p) return;
+          lb.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, 0)`;
+        });
+      });
+    } else {
+      screen.classList.add('flat');
+    }
+
+    if (celebrate != null) celebrateWorld(celebrate);
+    else speak(t('mapTip'));
+  }
+
+  function openWorld(i) {
+    const w = WORLDS[i];
+    if (!worldUnlocked(i)) {
+      sfx.play('gentle');
+      toast('🔒 ' + t('locked'));
+      speak(t('locked'));
+      return;
+    }
+    if (scene3d.ok) { scene3d.currentWorld = i; scene3d.placeMascotOnIsland(i, true); }
+    const list = el('div', { class: 'mission-list' });
+    w.missions.forEach((m, k) => {
+      const stars = state.data.missionStars[m.id] || 0;
+      const open = missionUnlocked(i, k);
+      const b = btn('', () => {
+        if (!open) { sfx.play('gentle'); speak(t('locked')); return; }
+        panel.close();
+        startMission(i, k);
+      }, { cls: 'mission' + (open ? '' : ' locked') + (stars ? ' done' : '') });
+      b.append(
+        el('span', { class: 'm-num' }, open ? String(k + 1) : '🔒'),
+        el('span', { class: 'm-name' }, t(m.name)),
+        el('span', { class: 'm-stars' }, ...[0, 1, 2].map((s) => el('i', { class: s < stars ? 'on' : '' }, '★'))));
+      list.append(b);
+    });
+    panel = modal(el('div', { class: 'world-panel', style: { '--wc': w.color } },
+      el('div', { class: 'wp-emoji' }, w.emoji),
+      el('h2', {}, t(w.id)),
+      el('p', { class: 'wp-desc' }, t(w.id + 'd')),
+      el('div', { class: 'wp-label' }, t('missions')),
+      list), { cls: 'world-modal' });
+    speak(`${t(w.id)}. ${t(w.id + 'd')}`);
+  }
+
+  function startMission(wi, mi) {
+    const w = WORLDS[wi];
+    const m = w.missions[mi];
+    screen.innerHTML = '';
+    offFrame?.(); offFrame = null;
+    const total = state.data.age <= 3 ? 3 : 4;
+    cleanupQuiz = runQuiz(screen, {
+      title: `${t(w.id)} · ${t('mission')} ${mi + 1}`,
+      type: m.type,
+      qopts: m.opts,
+      total,
+      color: w.color,
+      onExit: () => showMap(),
+      onComplete: (res) => {
+        const { badges, worldJustCompleted } = awardMission(wi, m.id, res.stars);
+        const buttons = [];
+        const hasNext = mi + 1 < w.missions.length;
+        if (worldJustCompleted) {
+          buttons.push({ label: t('backToMap'), icon: '🗺️', cls: 'green', action: () => showMap(wi) });
+        } else {
+          if (hasNext) buttons.push({ label: t('nextMission'), icon: '▶', cls: 'green', action: () => startMission(wi, mi + 1) });
+          buttons.push({ label: t('backToMap'), icon: '🗺️', action: () => showMap() });
+        }
+        buttons.push({ label: t('again'), icon: '🔁', action: () => startMission(wi, mi) });
+        return {
+          badges,
+          buttons,
+          message: worldJustCompleted ? '🎉 ' + t('worldComplete') : null,
+        };
+      },
+    });
+  }
+
+  function celebrateWorld(wi) {
+    const w = WORLDS[wi];
+    const next = WORLDS[wi + 1];
+    sfx.play('fanfare');
+    confetti(140);
+    if (scene3d.ok) {
+      scene3d.mascot.play('celebrate');
+      if (next) setTimeout(() => { scene3d.currentWorld = wi + 1; scene3d.placeMascotOnIsland(wi + 1, true); }, 2300);
+    }
+    const msg = next ? `${t('unlocked')} ${t(next.id)}!` : t('allComplete');
+    modal(el('div', { class: 'celebrate' },
+      el('div', { class: 'cel-emoji' }, w.emoji, '🎉'),
+      el('h2', {}, `${t(w.id)} — ${t('worldComplete')}`),
+      el('p', {}, msg),
+      next ? el('div', { class: 'cel-next', style: { '--wc': next.color } }, next.emoji, ' ', t(next.id)) : el('div', { class: 'cel-next' }, '🏆')),
+    { cls: 'celebrate-modal' });
+    speak(`${t('worldComplete')} ${msg}`);
+  }
+
+  showMap(params.celebrate ?? null);
+  return () => { cleanupQuiz?.(); offFrame?.(); stopSpeech(); document.querySelectorAll('.modal-back').forEach((m) => m.remove()); screen.remove(); };
+}
