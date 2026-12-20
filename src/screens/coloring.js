@@ -32,26 +32,56 @@ export function buildSvg(page, fills = {}, { interactive = false } = {}) {
   return svg;
 }
 
-function downloadPng(svg, name) {
-  try {
+// Inside the claude.ai artifact viewer a page may not start downloads itself: files go through the
+// `downloads` capability. Elsewhere (local / normal hosting) a plain download link is used.
+const inArtifact = typeof window.claude?.use === 'function';
+const artifactDownloads = inArtifact ? Promise.resolve(window.claude.use('downloads')).catch(() => null) : Promise.resolve(null);
+
+function svgToPngBlob(svg) {
+  return new Promise((resolve, reject) => {
     const xml = new XMLSerializer().serializeToString(svg);
     const img = new Image();
     img.onload = () => {
       const c = document.createElement('canvas');
       c.width = 1000; c.height = 1000;
-      c.getContext('2d').drawImage(img, 0, 0, 1000, 1000);
-      c.toBlob((blob) => {
-        if (!blob) return;
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `${name}.png`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-      });
+      const g = c.getContext('2d');
+      g.fillStyle = '#ffffff';
+      g.fillRect(0, 0, 1000, 1000);
+      g.drawImage(img, 0, 0, 1000, 1000);
+      c.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('toBlob failed'))), 'image/png');
     };
-    img.onerror = () => toast('⚠️');
+    img.onerror = () => reject(new Error('image load failed'));
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
-  } catch (e) { console.warn(e); }
+  });
+}
+
+async function downloadPng(svg, name) {
+  const filename = `${name}.png`;
+  let blob;
+  try { blob = await svgToPngBlob(svg); } catch (e) { console.warn(e); toast('⚠️ ' + t('downloadFailed')); return; }
+  if (inArtifact) {
+    const downloads = await artifactDownloads;
+    if (!downloads) { toast('⚠️ ' + t('downloadFailed')); return; }
+    try {
+      await downloads.save({ filename, data: blob });
+      sfx.play('star');
+      toast('✅ ' + t('downloadDone'));
+    } catch (err) {
+      const code = err?.code;
+      if (code === 'declined') return; // the grown-up said no: nothing to do
+      if (code === 'rate_limited') toast('⏳ ' + t('downloadWait'));
+      else if (code === 'host_unavailable') toast('💻 ' + t('downloadBrowser'));
+      else { console.warn('download failed', err); toast('⚠️ ' + t('downloadFailed')); }
+    }
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 
 export function mountColoring(root, { go }) {
@@ -201,12 +231,18 @@ export function mountColoring(root, { go }) {
 
   function viewArt(g, page) {
     const svg = buildSvg(page, g.fills);
+    const dlBtn = btn(t('download'), () => downloadPng(svg, `little-explorer-${page.id}`), { icon: '⬇️' });
+    // In the artifact viewer, only offer the button where saving is actually possible.
+    if (inArtifact) {
+      dlBtn.style.display = 'none';
+      artifactDownloads.then((d) => { if (d) dlBtn.style.display = ''; });
+    }
     let m;
     m = modal(el('div', { class: 'art-view' },
       el('div', { class: 'art-frame' }, svg),
       el('div', { class: 'row' },
         btn(t('edit'), () => { m.close(); openPage(page, g); }, { icon: '🖌️', cls: 'green' }),
-        btn(t('download'), () => downloadPng(svg, `little-explorer-${page.id}`), { icon: '⬇️' }),
+        dlBtn,
         btn(t('del'), async () => {
           if (!(await confirmDialog(t('confirmDelete')))) return;
           state.data.gallery = state.data.gallery.filter((x) => x.id !== g.id);
