@@ -44,22 +44,29 @@ di **Netlify**, lihat Langkah 2B, tetapi anda hanya perlukan satu.)
 7. **Developers → API keys → Create restricted key:** beri kebenaran **Checkout Sessions: Read** sahaja.
    Salin kunci (`rk_test_...`). Jangan kongsi kunci ini dengan sesiapa.
 
-## Langkah 2: Cloudflare Pages (hos laman)
+## Langkah 2: Cloudflare Workers (hos laman)
 
-1. Daftar / log masuk di **dash.cloudflare.com**.
-2. **Workers & Pages → Create → Pages → Connect to Git →** sambung GitHub dan pilih repositori `claude-video`.
-   (Jika hanya nampak pilihan *Worker*, cari pautan kecil *"Looking to deploy Pages? Get started"*.)
-3. **Set up builds and deployments:**
+1. Log masuk di **dash.cloudflare.com → Workers & Pages → Create → Import a repository** dan pilih
+   repositori `claude-video`.
+2. Tetapan:
 
    | Tetapan | Nilai |
    |---|---|
-   | Production branch | `claude/dreamy-hamilton-rck2ab` (atau `main` jika sudah digabungkan) |
-   | Framework preset | `None` |
+   | Project name | `claude-video` (mesti sama dengan `name` dalam `wrangler.jsonc`) |
    | Build command | `npm run build:site` |
-   | Build output directory | `dist-site` |
+   | Deploy command | `npx wrangler deploy` |
+   | Branch | `claude/dreamy-hamilton-rck2ab` (atau `main` jika sudah digabungkan) |
 
-4. Buka **Environment variables (advanced)** di halaman yang sama (atau kemudian di
-   **Settings → Variables and Secrets**), dan tambah:
+3. **Settings → Build → Variables and secrets** (*pemboleh ubah binaan*, dipakai semasa membina laman jualan):
+   `SITE_PRICE`, `SITE_BUY_URL`, `SITE_BUSINESS_NAME`, `SITE_REG_NO`, `SITE_ADDRESS`, `SITE_EMAIL`, `SITE_PHONE` (pilihan).
+4. **Settings → Variables and Secrets** (*pemboleh ubah masa jalan*, dipakai oleh `/unlock` dan `/play/`):
+   `STRIPE_SECRET_KEY` (**Secret**), `UNLOCK_SECRET` (**Secret**), `STRIPE_PAYMENT_LINK_ID`, `SITE_EMAIL`.
+5. **Deployments → Retry / deploy semula** supaya pemboleh ubah baru berkuat kuasa. Laman anda di
+   `https://claude-video.NAMA-AKAUN.workers.dev` (boleh sambung domain sendiri di **Settings → Domains & Routes**).
+6. Kembali ke Stripe dan tukar pautan *redirect* (Langkah 1.5) ke
+   `https://ALAMAT-ANDA/unlock?session_id={CHECKOUT_SESSION_ID}`.
+
+Maksud setiap pemboleh ubah:
 
    | Nama | Nilai |
    |---|---|
@@ -76,13 +83,12 @@ di **Netlify**, lihat Langkah 2B, tetapi anda hanya perlukan satu.)
 
    Untuk `STRIPE_SECRET_KEY` dan `UNLOCK_SECRET`, pilih jenis **Secret** (disulitkan). Yang lain boleh *Text*.
 
-5. **Save and Deploy.** Laman anda kini di `https://NAMA.pages.dev` (boleh sambung domain sendiri di
-   **Custom domains**). Fungsi `/unlock` dan kunci `/play/` dibina automatik dari folder `functions/`.
-6. Kembali ke Stripe dan pastikan pautan *redirect* (Langkah 1.5) menggunakan alamat ini:
-   `https://NAMA.pages.dev/unlock?session_id={CHECKOUT_SESSION_ID}`
-7. Jika anda tukar pemboleh ubah selepas itu: **Deployments → … → Retry deployment** supaya ia berkuat kuasa.
+### Langkah 2B (alternatif): Cloudflare Pages
 
-### Langkah 2B (alternatif): Netlify
+Pilih *Pages* (bukan Worker), build command `npm run build:site`, output `dist-site`, kemudian tambah
+semua pemboleh ubah di atas di **Settings → Variables and Secrets**. Folder `functions/` dikesan automatik.
+
+### Langkah 2C (alternatif): Netlify
 
 Repositori ini juga ada `netlify.toml`, `netlify/functions/` dan `netlify/edge-functions/`. Import repositori di
 **netlify.com → Add new site → Import an existing project**, tambah pemboleh ubah yang sama di

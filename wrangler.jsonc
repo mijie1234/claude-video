@@ -1,0 +1,13 @@
+// Cloudflare Workers: build with `npm run build:site`, deploy with `npx wrangler deploy`.
+// Secrets and variables are set in the Cloudflare dashboard (see SELLING.md); keep_vars stops deploys from erasing them.
+{
+  "name": "claude-video",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-01",
+  "keep_vars": true,
+  "assets": {
+    "directory": "./dist-site",
+    "binding": "ASSETS",
+    "run_worker_first": ["/play", "/play/*", "/unlock"]
+  }
+}
