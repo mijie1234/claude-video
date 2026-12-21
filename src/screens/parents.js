@@ -2,6 +2,7 @@
 import { el, btn, toast, confirmDialog, shuffle, rand } from '../ui.js';
 import { t, lang } from '../i18n.js';
 import { setMusic, stopSpeech, hasMalayVoice, unlockAudio } from '../audio.js';
+import { narrationReady } from '../narration.js';
 import { state } from '../state.js';
 import { WORLDS } from '../data.js';
 import { worldsCompleted, missionsCompleted, worldStars } from '../rewards.js';
@@ -70,7 +71,7 @@ export function mountParents(root, { go }) {
       el('div', { class: 'panel settings' },
         el('h3', {}, '🎂 ' + t('childAge')), ageRow, el('p', { class: 'note' }, t('ageNote')),
         el('h3', {}, '🌐 ' + t('language')), langRow,
-        lang() === 'ms' && !hasMalayVoice() ? el('p', { class: 'note' }, t('noVoice')) : null,
+        lang() === 'ms' && !hasMalayVoice() && !narrationReady('ms') ? el('p', { class: 'note' }, t('noVoice')) : null,
         el('h3', {}, '🔊 ' + t('sound')),
         el('div', { class: 'row wrap' },
           toggle(t('sound'), 'sound'),

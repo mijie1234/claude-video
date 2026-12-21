@@ -1,11 +1,13 @@
 // Sound: speech narration (Web Speech API), synthesized sound effects and background music (Web Audio).
 import { state } from './state.js';
 import { lang } from './i18n.js';
+import { loadNarration, narrationReady, hasClips, playClips, stopNarration } from './narration.js';
 
 let ctx = null;
 let master = null;
 let musicGain = null;
 let sfxGain = null;
+let voiceGain = null;
 let musicTimer = null;
 let musicStep = 0;
 let nextNoteTime = 0;
@@ -22,6 +24,9 @@ function ensureCtx() {
     sfxGain = ctx.createGain();
     sfxGain.gain.value = 0.5;
     sfxGain.connect(master);
+    voiceGain = ctx.createGain();
+    voiceGain.gain.value = 1.0;
+    voiceGain.connect(master);
     musicGain = ctx.createGain();
     musicGain.gain.value = 0.12;
     musicGain.connect(master);
@@ -37,6 +42,7 @@ export function unlockAudio() {
   const c = ensureCtx();
   if (c && c.state === 'suspended') c.resume().catch(() => {});
   if (state.data.music) startMusic();
+  if (c) loadNarration(c, lang());
   // Warm up speech voices list.
   if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
 }
@@ -165,11 +171,46 @@ export function hasMalayVoice() {
   return window.speechSynthesis.getVoices().some((v) => /^ms/i.test(v.lang));
 }
 
-/** Speak text in the current language. Returns a promise that resolves when done (or quickly if muted). */
-export function speak(text, { l = lang(), rate = 0.92, pitch = 1.15, interrupt = true } = {}) {
+// Load the other language's recordings when the language changes.
+let lastLang = null;
+state.onChange((d) => { if (ctx && d.lang && d.lang !== lastLang) { lastLang = d.lang; loadNarration(ctx, d.lang); } });
+
+function toUtterance(x) {
+  if (!x) return { text: '', parts: null };
+  if (typeof x === 'string') return { text: x, parts: null };
+  return x;
+}
+
+/**
+ * Speak an utterance ({text, parts}) or plain text in the current language.
+ * Uses the recorded ElevenLabs voice when every clip exists, otherwise the device's speech voice.
+ * Returns a promise that resolves when done (or at once if the voice is off).
+ */
+export async function speak(x, { l = lang(), rate = 0.92, pitch = 1.15, interrupt = true } = {}) {
+  const ut = toUtterance(x);
+  if (!state.data.voice || (!ut.text && !ut.parts)) return;
+  if (ctx && ut.parts && hasClips(l, ut.parts)) {
+    if (!narrationReady(l)) {
+      // recordings still decoding: wait a moment rather than switching voices mid-game
+      await Promise.race([loadNarration(ctx, l), new Promise((r) => setTimeout(r, 2500))]);
+    }
+    if (narrationReady(l)) {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      duck(true);
+      await playClips(ctx, voiceGain, l, ut.parts);
+      duck(false);
+      return;
+    }
+  }
+  return speakTts(ut.text, { l, rate, pitch, interrupt });
+}
+
+function speakTts(text, { l, rate, pitch, interrupt }) {
   return new Promise((resolve) => {
-    if (!state.data.voice || !('speechSynthesis' in window) || !text) { resolve(); return; }
+    if (!('speechSynthesis' in window) || !text) { resolve(); return; }
     try {
+      stopNarration();
       const synth = window.speechSynthesis;
       if (interrupt) synth.cancel();
       const u = new SpeechSynthesisUtterance(text);
@@ -194,5 +235,6 @@ export function speak(text, { l = lang(), rate = 0.92, pitch = 1.15, interrupt =
 }
 
 export function stopSpeech() {
+  stopNarration();
   if ('speechSynthesis' in window) window.speechSynthesis.cancel();
 }

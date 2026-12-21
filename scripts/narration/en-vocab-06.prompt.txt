@@ -1,0 +1,1 @@
+Duck. <break time="1.5s" /> Elephant. <break time="1.5s" /> Fish. <break time="1.5s" /> Grapes. <break time="1.5s" /> Hat. <break time="1.5s" /> Ice cream. <break time="1.5s" /> Juice. <break time="1.5s" /> Kite. <break time="1.5s" /> Lion. <break time="1.5s" /> Monkey.

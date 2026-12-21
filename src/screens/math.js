@@ -1,6 +1,6 @@
 // Math Adventure: counting, numbers, shapes, colors, comparing, adding, taking away, patterns.
 import { el, btn } from '../ui.js';
-import { t } from '../i18n.js';
+import { t, u, join } from '../i18n.js';
 import { speak, stopSpeech } from '../audio.js';
 import { runQuiz } from './quiz.js';
 import { awardPractice } from '../rewards.js';
@@ -41,7 +41,7 @@ export function mountMath(root, { go }) {
         return b;
       })),
     );
-    speak(t('mathTitle') + '. ' + t('abcPick'));
+    speak(join(u('mathTitle'), u('abcPick')));
   }
 
   function startQuiz(g) {

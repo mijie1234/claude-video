@@ -1,0 +1,1 @@
+Kuda. <break time="1.5s" /> Rusa. <break time="1.5s" /> Lebah. <break time="1.5s" /> Kereta. <break time="1.5s" /> Itik. <break time="1.5s" /> Susu. <break time="1.5s" /> Bulan. <break time="1.5s" /> Roda. <break time="1.5s" /> Nasi. <break time="1.5s" /> Bintang.

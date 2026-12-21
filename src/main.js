@@ -4,7 +4,7 @@ import '@fontsource/baloo-2/latin-700.css';
 import '@fontsource/baloo-2/latin-800.css';
 import './style.css';
 import { state } from './state.js';
-import { t, lang } from './i18n.js';
+import { t, u, lang } from './i18n.js';
 import { el, btn, toast } from './ui.js';
 import { unlockAudio, speak, sfx } from './audio.js';
 
@@ -67,7 +67,7 @@ function welcome(onDone) {
       el('div', { class: 'row age-row' }, ...[3, 4, 5, 6].map((a) =>
         btn(String(a), () => { state.set({ age: a }); sfx.play('correct'); wrap.remove(); onDone(); }, { cls: 'age-big', color: ['#ff6b6b', '#4d9bff', '#ffb020', '#3ecf5a'][a - 3] }))),
       el('p', { class: 'note' }, t('years'))));
-    speak(t('howOld'));
+    speak(u('howOld'));
   };
   step1();
 }

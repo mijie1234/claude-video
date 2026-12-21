@@ -1,0 +1,1 @@
+empat belas. <break time="1.5s" /> lima belas. <break time="1.5s" /> enam belas. <break time="1.5s" /> tujuh belas. <break time="1.5s" /> lapan belas. <break time="1.5s" /> sembilan belas. <break time="1.5s" /> dua puluh. <break time="1.5s" /> Ayam. <break time="1.5s" /> Bola. <break time="1.5s" /> Cawan.

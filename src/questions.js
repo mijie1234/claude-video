@@ -1,6 +1,6 @@
 // Question generators for every activity. Difficulty adapts to the child's age (3–6).
 import { state } from './state.js';
-import { t, nm, lang, COLORS, SHAPES, COUNT_THINGS, letterSpeech, numberWord } from './i18n.js';
+import { t, u, uL, uN, uW, join, nm, lang, COLORS, SHAPES, COUNT_THINGS } from './i18n.js';
 import { ALPHABET_EN, ALPHABET_MS, ANIMALS, SPELL_WORDS } from './data.js';
 import { shuffle, pick, rand } from './ui.js';
 
@@ -33,7 +33,7 @@ function numberOptions(answer, lo, hi, n) {
 }
 
 function numberButtons(values) {
-  return values.map((v) => ({ label: String(v), value: v, speak: numberWord(v) }));
+  return values.map((v) => ({ label: String(v), value: v, speak: uN(v) }));
 }
 
 // ---------------- ABC ----------------
@@ -50,16 +50,16 @@ function matchPicture(opts) {
   const choices = withDistractors(target, all, nOptions(), (x) => x.L);
   return {
     prompt: t('qMatchPicture', { L: b(target.L) }),
-    speech: t('qMatchPicture', { L: letterSpeech(target.L) }),
+    speech: u('qMatchPicture', { L: uL(target.L) }),
     layout: 'hero',
     items: [
       { id: 'hero', kind: 'letter', value: target.L, color: pick(LETTER_COLORS), hero: true, pick: false, scale: 1.4 },
-      ...choices.map((c, i) => ({ id: 'c' + i, kind: 'emoji', value: c.emoji, answer: c.L, speak: c.word })),
+      ...choices.map((c, i) => ({ id: 'c' + i, kind: 'emoji', value: c.emoji, answer: c.L, speak: uW(c.word) })),
     ],
     correct: target.L,
     answerKey: 'answer',
     praise: `${target.L} — ${target.word}`,
-    praiseSpeech: t('isFor', { L: letterSpeech(target.L), W: target.word }),
+    praiseSpeech: u('isFor', { L: uL(target.L), W: uW(target.word) }),
   };
 }
 
@@ -72,13 +72,13 @@ function firstLetter(opts) {
   const letters = withDistractors(target.L, 'ABCDEFGHIJKLMNOPRSTUWYZ'.split(''), nOptions());
   return {
     prompt: t('qFirstLetter', { W: b(target.word) }),
-    speech: t('qFirstLetter', { W: target.word }),
+    speech: u('qFirstLetter', { W: uW(target.word) }),
     layout: 'hero',
     items: [{ id: 'hero', kind: 'emoji', value: target.emoji, caption: '?' + target.word.slice(1).toLowerCase(), hero: true, pick: false, scale: 1.5 }],
-    answers: letters.map((L) => ({ label: L, value: L, speak: letterSpeech(L), cls: 'letter' })),
+    answers: letters.map((L) => ({ label: L, value: L, speak: uL(L), cls: 'letter' })),
     correct: target.L,
     praise: `${target.L} — ${target.word}`,
-    praiseSpeech: t('isFor', { L: letterSpeech(target.L), W: target.word }),
+    praiseSpeech: u('isFor', { L: uL(target.L), W: uW(target.word) }),
   };
 }
 
@@ -90,9 +90,9 @@ function findLetter(opts) {
   const colors = shuffle(LETTER_COLORS);
   return {
     prompt: t('qFindLetter', { L: b(target) }),
-    speech: t('qFindLetter', { L: letterSpeech(target) }),
+    speech: u('qFindLetter', { L: uL(target) }),
     layout: 'row',
-    items: letters.map((L, i) => ({ id: 'l' + i, kind: 'letter', value: L, color: colors[i % colors.length], answer: L, speak: letterSpeech(L) })),
+    items: letters.map((L, i) => ({ id: 'l' + i, kind: 'letter', value: L, color: colors[i % colors.length], answer: L, speak: uL(L) })),
     correct: target,
     answerKey: 'answer',
   };
@@ -109,31 +109,31 @@ function spell() {
     const display = word.split('').map((c, i) => (i === idx ? '_' : c)).join('');
     return {
       prompt: t('qSpellMissing', { W: b(display) }),
-      speech: t('qSpellMissing', { W: word.toLowerCase() }),
+      speech: u('qSpellMissing', { W: uW(word.toLowerCase()) }),
       layout: 'hero',
       items: [{ id: 'hero', kind: 'emoji', value: emoji, hero: true, pick: false, scale: 1.5 }],
       slots: display.split(''),
-      answers: withDistractors(L, 'ABCDEGIKLMNOPRSTU'.split(''), 3).map((c) => ({ label: c, value: c, speak: letterSpeech(c), cls: 'letter' })),
+      answers: withDistractors(L, 'ABCDEGIKLMNOPRSTU'.split(''), 3).map((c) => ({ label: c, value: c, speak: uL(c), cls: 'letter' })),
       correct: L,
       praise: word,
-      praiseSpeech: word.toLowerCase(),
+      praiseSpeech: uW(word.toLowerCase()),
       fillSlot: idx,
     };
   }
   // full spelling: tap letters in order
   const extra = pick('ABDEGIKLMNOPRSTU'.split('').filter((c) => !word.includes(c)));
-  const tiles = shuffle([...word.split(''), extra]).map((c, i) => ({ label: c, value: c, id: i, speak: letterSpeech(c), cls: 'letter' }));
+  const tiles = shuffle([...word.split(''), extra]).map((c, i) => ({ label: c, value: c, id: i, speak: uL(c), cls: 'letter' }));
   return {
     kind: 'spell',
     prompt: t('qSpell', { W: b(word) }),
-    speech: t('qSpell', { W: word.toLowerCase() }),
+    speech: u('qSpell', { W: uW(word.toLowerCase()) }),
     layout: 'hero',
     items: [{ id: 'hero', kind: 'emoji', value: emoji, hero: true, pick: false, scale: 1.5 }],
     word,
     slots: word.split('').map(() => '_'),
     answers: tiles,
     praise: word,
-    praiseSpeech: word.toLowerCase(),
+    praiseSpeech: uW(word.toLowerCase()),
   };
 }
 
@@ -147,15 +147,15 @@ function count(opts) {
   const colors = shuffle(LETTER_COLORS);
   return {
     prompt: t('qCount', { O: b(nm(thing)) }),
-    speech: t('qCount', { O: nm(thing) }) + ' ' + t('qCountTip'),
+    speech: join(u('qCount', { O: uW(nm(thing)) }), u('qCountTip')),
     hint: t('qCountTip'),
     layout: 'grid',
     items: Array.from({ length: n }, (_, i) => ({ id: 'o' + i, kind: 'model', value: thing.id, color: colors[i % colors.length], countable: true })),
-    answers: numberButtons(numberOptions(n, 1, hi + 2, nOptions())),
+    answers: numberButtons(numberOptions(n, 1, Math.min(20, hi + 2), nOptions())),
     correct: n,
     countTap: true,
     praise: String(n),
-    praiseSpeech: numberWord(n),
+    praiseSpeech: uN(n),
   };
 }
 
@@ -167,9 +167,9 @@ function findNumber(opts) {
   const colors = shuffle(LETTER_COLORS);
   return {
     prompt: t('qFindNumber', { N: b(target) }),
-    speech: t('qFindNumber', { N: numberWord(target) }),
+    speech: u('qFindNumber', { N: uN(target) }),
     layout: 'row',
-    items: values.map((v, i) => ({ id: 'n' + i, kind: 'number', value: v, color: colors[i % colors.length], answer: v, speak: numberWord(v) })),
+    items: values.map((v, i) => ({ id: 'n' + i, kind: 'number', value: v, color: colors[i % colors.length], answer: v, speak: uN(v) })),
     correct: target,
     answerKey: 'answer',
   };
@@ -182,9 +182,9 @@ function shape() {
   const colors = shuffle(COLORS);
   return {
     prompt: t('qFindShape', { S: b(nm(target)) }),
-    speech: t('qFindShape', { S: nm(target) }),
+    speech: u('qFindShape', { S: uW(nm(target)) }),
     layout: 'row',
-    items: choices.map((s, i) => ({ id: 's' + i, kind: 'shape', value: s.id, color: colors[i % colors.length].hex, answer: s.id, speak: nm(s) })),
+    items: choices.map((s, i) => ({ id: 's' + i, kind: 'shape', value: s.id, color: colors[i % colors.length].hex, answer: s.id, speak: uW(nm(s)) })),
     correct: target.id,
     answerKey: 'answer',
   };
@@ -196,9 +196,9 @@ function color() {
   const choices = withDistractors(target, avail, { 3: 3, 4: 4, 5: 4, 6: 5 }[age()], (x) => x.id);
   return {
     prompt: t('qFindColor', { C: `<b style="color:${target.hex}">${nm(target)}</b>` }),
-    speech: t('qFindColor', { C: nm(target) }),
+    speech: u('qFindColor', { C: uW(nm(target)) }),
     layout: 'row',
-    items: choices.map((c, i) => ({ id: 'b' + i, kind: 'balloon', color: c.hex, answer: c.id, speak: nm(c) })),
+    items: choices.map((c, i) => ({ id: 'b' + i, kind: 'balloon', color: c.hex, answer: c.id, speak: uW(nm(c)) })),
     correct: target.id,
     answerKey: 'answer',
   };
@@ -218,13 +218,13 @@ function compare(opts) {
   const q = askLess ? 'qLess' : 'qMore';
   return {
     prompt: t(q).replace(/(MORE|LESS|LEBIH|KURANG)/, '<b>$1</b>'),
-    speech: t(q),
+    speech: u(q),
     layout: 'groups',
     items,
     answerKey: 'answer',
     answers: [
-      { label: '⬅ ' + t('left'), value: 'left', speak: t('left') },
-      { label: t('right') + ' ➡', value: 'right', speak: t('right') },
+      { label: '⬅ ' + t('left'), value: 'left' },
+      { label: t('right') + ' ➡', value: 'right' },
     ],
     correct,
   };
@@ -242,7 +242,7 @@ function add(opts) {
   const sum = a + c;
   return {
     prompt: `${b(a)} + ${b(c)} = ?`,
-    speech: t('qAdd', { A: numberWord(a), B: numberWord(c) }),
+    speech: u('qAdd', { A: a, B: c }),
     hint: t('qCountTip'),
     layout: 'groups',
     items,
@@ -250,7 +250,7 @@ function add(opts) {
     correct: sum,
     countTap: true,
     praise: `${a} + ${c} = ${sum}`,
-    praiseSpeech: `${numberWord(a)} + ${numberWord(c)} = ${numberWord(sum)}`,
+    praiseSpeech: u('eqAdd', { A: a, B: c, C: sum }),
   };
 }
 
@@ -264,7 +264,7 @@ function sub(opts) {
   const res = a - c;
   return {
     prompt: `${b(a)} − ${b(c)} = ?`,
-    speech: t('qSub', { A: numberWord(a), B: numberWord(c) }),
+    speech: u('qSub', { A: a, B: c }),
     layout: 'grid',
     items,
     answers: numberButtons(numberOptions(res, 0, a, nOptions())),
@@ -273,7 +273,7 @@ function sub(opts) {
     // after showing, the last `c` items fly away
     flyAway: Array.from({ length: c }, (_, i) => 'o' + (a - 1 - i)),
     praise: `${a} − ${c} = ${res}`,
-    praiseSpeech: `${numberWord(a)} − ${numberWord(c)} = ${numberWord(res)}`,
+    praiseSpeech: u('eqSub', { A: a, B: c, C: res }),
   };
 }
 
@@ -291,7 +291,7 @@ function pattern() {
   const choices = withDistractors(answer, [...used, ...symbols, pick(PATTERN_EMOJI.filter((e) => !symbols.includes(e)))], Math.min(3, used.length + 1));
   return {
     prompt: t('qPattern'),
-    speech: t('qPattern'),
+    speech: u('qPattern'),
     layout: 'row',
     items: [
       ...shown.map((e, i) => ({ id: 'p' + i, kind: 'emoji', value: e, pick: false })),

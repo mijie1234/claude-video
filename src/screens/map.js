@@ -1,6 +1,6 @@
 // Adventure Map: five floating 3D island worlds with missions, stars and unlocking.
 import { el, btn, modal, toast, confetti } from '../ui.js';
-import { t } from '../i18n.js';
+import { t, u, join } from '../i18n.js';
 import { speak, sfx, stopSpeech } from '../audio.js';
 import { WORLDS } from '../data.js';
 import { state } from '../state.js';
@@ -62,7 +62,7 @@ export function mountMap(root, { go, params = {} }) {
     }
 
     if (celebrate != null) celebrateWorld(celebrate);
-    else speak(t('mapTip'));
+    else speak(u('mapTip'));
   }
 
   function openWorld(i) {
@@ -70,7 +70,7 @@ export function mountMap(root, { go, params = {} }) {
     if (!worldUnlocked(i)) {
       sfx.play('gentle');
       toast('🔒 ' + t('locked'));
-      speak(t('locked'));
+      speak(u('locked'));
       return;
     }
     if (scene3d.ok) { scene3d.currentWorld = i; scene3d.placeMascotOnIsland(i, true); }
@@ -79,7 +79,7 @@ export function mountMap(root, { go, params = {} }) {
       const stars = state.data.missionStars[m.id] || 0;
       const open = missionUnlocked(i, k);
       const b = btn('', () => {
-        if (!open) { sfx.play('gentle'); speak(t('locked')); return; }
+        if (!open) { sfx.play('gentle'); speak(u('locked')); return; }
         panel.close();
         startMission(i, k);
       }, { cls: 'mission' + (open ? '' : ' locked') + (stars ? ' done' : '') });
@@ -95,7 +95,7 @@ export function mountMap(root, { go, params = {} }) {
       el('p', { class: 'wp-desc' }, t(w.id + 'd')),
       el('div', { class: 'wp-label' }, t('missions')),
       list), { cls: 'world-modal' });
-    speak(`${t(w.id)}. ${t(w.id + 'd')}`);
+    speak(join(u(w.id), u(w.id + 'd')));
   }
 
   function startMission(wi, mi) {
@@ -126,6 +126,7 @@ export function mountMap(root, { go, params = {} }) {
           badges,
           buttons,
           message: worldJustCompleted ? '🎉 ' + t('worldComplete') : null,
+          messageSpeech: worldJustCompleted ? u('worldComplete') : null,
         };
       },
     });
@@ -147,7 +148,7 @@ export function mountMap(root, { go, params = {} }) {
       el('p', {}, msg),
       next ? el('div', { class: 'cel-next', style: { '--wc': next.color } }, next.emoji, ' ', t(next.id)) : el('div', { class: 'cel-next' }, '🏆')),
     { cls: 'celebrate-modal' });
-    speak(`${t('worldComplete')} ${msg}`);
+    speak(next ? join(u('worldComplete'), u('unlocked'), u(next.id)) : join(u('worldComplete'), u('allComplete')));
   }
 
   showMap(params.celebrate ?? null);

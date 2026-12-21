@@ -1,0 +1,1 @@
+fourteen. <break time="1.5s" /> fifteen. <break time="1.5s" /> sixteen. <break time="1.5s" /> seventeen. <break time="1.5s" /> eighteen. <break time="1.5s" /> nineteen. <break time="1.5s" /> twenty. <break time="1.5s" /> Apple. <break time="1.5s" /> Ball. <break time="1.5s" /> Cat.

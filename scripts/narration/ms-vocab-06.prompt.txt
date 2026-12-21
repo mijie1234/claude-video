@@ -1,0 +1,1 @@
+Dadu. <break time="1.5s" /> Epal. <break time="1.5s" /> Feri. <break time="1.5s" /> Gajah. <break time="1.5s" /> Harimau. <break time="1.5s" /> Ikan. <break time="1.5s" /> Jam. <break time="1.5s" /> Kucing. <break time="1.5s" /> Lembu. <break time="1.5s" /> Monyet.

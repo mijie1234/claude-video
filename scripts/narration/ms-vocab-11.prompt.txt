@@ -1,0 +1,1 @@
+Bulatan. <break time="1.5s" /> Segi empat sama. <break time="1.5s" /> Segi tiga. <break time="1.5s" /> Hati. <break time="1.5s" /> Segi empat tepat. <break time="1.5s" /> Bujur. <break time="1.5s" /> Berlian.

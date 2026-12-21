@@ -1,0 +1,1 @@
+four. <break time="1.5s" /> five. <break time="1.5s" /> six. <break time="1.5s" /> seven. <break time="1.5s" /> eight. <break time="1.5s" /> nine. <break time="1.5s" /> ten. <break time="1.5s" /> eleven. <break time="1.5s" /> twelve. <break time="1.5s" /> thirteen.

@@ -1,0 +1,1 @@
+Nose. <break time="1.5s" /> Orange. <break time="1.5s" /> Panda. <break time="1.5s" /> Queen. <break time="1.5s" /> Rabbit. <break time="1.5s" /> Sun. <break time="1.5s" /> Tree. <break time="1.5s" /> Umbrella. <break time="1.5s" /> Violin. <break time="1.5s" /> Whale.

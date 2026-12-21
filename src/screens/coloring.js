@@ -1,6 +1,6 @@
 // Coloring World: pick a page, tap-to-fill, eraser, reset, save to gallery, view & download artwork.
 import { el, btn, toast, confirmDialog, modal, confetti } from '../ui.js';
-import { t, nm } from '../i18n.js';
+import { t, u, join, nm } from '../i18n.js';
 import { speak, sfx, stopSpeech } from '../audio.js';
 import { PAGES, PALETTE } from '../coloring-pages.js';
 import { state } from '../state.js';
@@ -186,7 +186,7 @@ export function mountColoring(root, { go }) {
       sfx.play('fanfare');
       confetti(50);
       toast(ok ? '✅ ' + t('saved') : '⚠️ ' + t('storageWarn'));
-      speak(t('great') + ' ' + t('saved'));
+      speak(join(u('great'), u('saved')));
       const badges = checkBadges();
       badges.forEach((id) => {
         const b = BADGES.find((x) => x.id === id);
@@ -206,7 +206,7 @@ export function mountColoring(root, { go }) {
         board,
         el('div', { class: 'side' }, palette, el('div', { class: 'tools' }, eraserBtn, resetBtn, saveBtn))));
     setColor(PALETTE[0]);
-    speak(t('colorTip'));
+    speak(u('colorTip'));
   }
 
   function showGallery() {
@@ -226,7 +226,7 @@ export function mountColoring(root, { go }) {
         btn('', () => showPicker(), { cls: 'round back', icon: '⬅', title: t('back') }),
         el('div', { class: 'top-title' }, t('myArt'))),
       grid);
-    speak(t('myArt'));
+    speak(u('myArt'));
   }
 
   function viewArt(g, page) {
@@ -253,6 +253,6 @@ export function mountColoring(root, { go }) {
   }
 
   showPicker();
-  speak(t('colorPick'));
+  speak(u('colorPick'));
   return () => { stopSpeech(); screen.remove(); };
 }

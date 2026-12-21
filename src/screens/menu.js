@@ -1,6 +1,6 @@
 // Main menu: four big 3D buttons in the meadow, Pip the mascot, language / sound / progress / parents.
 import { el, btn, modal } from '../ui.js';
-import { t, lang } from '../i18n.js';
+import { t, u, lang } from '../i18n.js';
 import { speak, sfx, setMusic, unlockAudio } from '../audio.js';
 import { scene3d } from '../scene3d.js';
 import { state } from '../state.js';
@@ -49,7 +49,7 @@ export function mountMenu(root, { go }) {
   if (scene3d.ok) {
     scene3d.buildMenu(MENU_ITEMS(), (id) => { sfx.play('tap'); go(id); });
     scene3d.setMode('menu');
-    scene3d.onMascotTap = () => { scene3d.mascot.play('jump'); sfx.play('pop'); speak(t('menuHello')); };
+    scene3d.onMascotTap = () => { scene3d.mascot.play('jump'); sfx.play('pop'); speak(u('menuHello')); };
   }
 
   // position bubble near mascot each frame
@@ -66,7 +66,7 @@ export function mountMenu(root, { go }) {
   if (!scene3d.ok) bubble.classList.add('static');
 
   const hideBubble = setTimeout(() => bubble.classList.add('fade'), 7000);
-  speak(t('menuHello'));
+  speak(u('menuHello'));
 
   function relabel() {
     renderTitle();
@@ -84,7 +84,7 @@ export function mountMenu(root, { go }) {
       m.close();
       relabel();
       bubble.classList.remove('fade');
-      speak(t('menuHello'));
+      speak(u('menuHello'));
     };
     m = modal(el('div', { class: 'lang-pick' },
       el('h2', {}, 'Bahasa / Language'),

@@ -1,6 +1,6 @@
 // Generic question runner used by ABC, Math practice and Adventure Map missions.
 import { el, btn, confetti, sleep, starBurst } from '../ui.js';
-import { t, numberWord } from '../i18n.js';
+import { t, u, uN, join } from '../i18n.js';
 import { speak, sfx, stopSpeech } from '../audio.js';
 import { makeQuestion } from '../questions.js';
 import { createStage } from '../stage.js';
@@ -106,7 +106,7 @@ export function runQuiz(root, opts) {
         counted.add(id);
         stage.label(id, counted.size);
         sfx.play('count');
-        speak(numberWord(counted.size), { rate: 1 });
+        speak(uN(counted.size), { rate: 1 });
       }
       stage.anim(id, 'pop');
       return;
@@ -167,14 +167,15 @@ export function runQuiz(root, opts) {
       stage.show(items, { layout: q.layout, bottom: 0.26, top: 0.24 });
     }
     stage.mascot('jump');
-    const great = t('great');
+    const greatU = u('great');
+    const great = greatU.text;
     bubble.innerHTML = '';
     bubble.append(el('span', { class: 'fb-big' }, '🌟 ' + great), q.praise ? el('span', { class: 'fb-small' }, q.praise) : '');
     bubble.className = 'feedback show good';
     index++;
     renderDots();
     const t0 = performance.now();
-    await speak(great + (q.praiseSpeech ? '. ' + q.praiseSpeech : ''));
+    await speak(join(greatU, q.praiseSpeech));
     const wait = Math.max(0, 1500 - (performance.now() - t0));
     await sleep(wait);
     if (!destroyed) next();
@@ -187,11 +188,12 @@ export function runQuiz(root, opts) {
     if (button) { button.classList.remove('shake'); void button.offsetWidth; button.classList.add('shake'); if (q.kind !== 'spell') { button.disabled = true; button.classList.add('dim'); } }
     if (itemId) stage.anim(itemId, 'wrong');
     stage.mascot('think');
-    const msg = t('tryAgain');
+    const msgU = u('tryAgain');
+    const msg = msgU.text;
     bubble.innerHTML = '';
     bubble.append(el('span', { class: 'fb-big' }, '💪 ' + msg));
     bubble.className = 'feedback show soft';
-    speak(msg);
+    speak(msgU);
     if (tries >= 2) {
       // help: gently highlight the right answer
       correctItemIds().forEach((id) => stage.highlight(id, true));
@@ -235,7 +237,7 @@ export function runQuiz(root, opts) {
     const back = el('div', { class: 'result-back' }, panel);
     screen.append(back);
     [...starsRow.children].forEach((s, i) => setTimeout(() => { s.classList.add('show'); if (i < result.stars) sfx.play('star'); }, 400 + i * 350));
-    speak(t('roundDone') + ' ' + `${t('youEarned')} ${result.stars} ${t('stars')}!` + (extra.message ? ' ' + extra.message : ''));
+    speak(join(u('roundDone'), u('youEarned'), uN(result.stars), u('stars'), extra.messageSpeech));
   }
 
   function cleanup() {

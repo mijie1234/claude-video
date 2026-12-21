@@ -1,6 +1,6 @@
 // ABC Adventure: Learn A–Z explorer + three quiz games (letter match, first letter, spelling).
 import { el, btn } from '../ui.js';
-import { t, letterSpeech, lang } from '../i18n.js';
+import { t, u, uL, uW, join, lang } from '../i18n.js';
 import { speak, sfx, stopSpeech } from '../audio.js';
 import { alphabet } from '../questions.js';
 import { createStage } from '../stage.js';
@@ -35,7 +35,7 @@ export function mountAbc(root, { go }) {
       el('div', { class: 'card-grid' }, ...games.map((g) =>
         btn(g.label, () => (g.id === 'learn' ? showLearn() : startQuiz(g)), { cls: 'card', icon: g.icon, color: g.color }))),
     );
-    speak(t('abcTitle') + '. ' + t('abcPick'));
+    speak(join(u('abcTitle'), u('abcPick')));
   }
 
   function startQuiz(g) {
@@ -78,12 +78,12 @@ export function mountAbc(root, { go }) {
     alpha.forEach((a, k) => strip.append(btn(a.L, () => go2(k), { cls: 'alpha-btn', color: COLORS[k % COLORS.length] })));
     stage.onPick((spec) => {
       if (spec.id === 'letter') { stage.anim('letter', 'correct'); sfx.play('correct'); sayIt(); }
-      else { stage.anim('pic', 'pop'); sfx.play('pop'); speak(alpha[i].word); }
+      else { stage.anim('pic', 'pop'); sfx.play('pop'); speak(uW(alpha[i].word)); }
     });
 
     function sayIt() {
       const a = alpha[i];
-      speak(`${letterSpeech(a.L)}. ${t('isFor', { L: letterSpeech(a.L), W: a.word })}`);
+      speak(join(uL(a.L), u('isFor', { L: uL(a.L), W: uW(a.word) })));
     }
     function go2(k) {
       i = (k + alpha.length) % alpha.length;

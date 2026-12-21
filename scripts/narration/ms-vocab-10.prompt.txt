@@ -1,0 +1,1 @@
+Bunga. <break time="1.5s" /> Kek cawan. <break time="1.5s" /> Blok. <break time="1.5s" /> Merah. <break time="1.5s" /> Biru. <break time="1.5s" /> Kuning. <break time="1.5s" /> Hijau. <break time="1.5s" /> Ungu. <break time="1.5s" /> Merah jambu. <break time="1.5s" /> Coklat.

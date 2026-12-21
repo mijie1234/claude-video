@@ -1,0 +1,1 @@
+Nanas. <break time="1.5s" /> Oren. <break time="1.5s" /> Pisang. <break time="1.5s" /> Qari. <break time="1.5s" /> Rumah. <break time="1.5s" /> Sotong. <break time="1.5s" /> Tikus. <break time="1.5s" /> Ular. <break time="1.5s" /> Van. <break time="1.5s" /> Wau.

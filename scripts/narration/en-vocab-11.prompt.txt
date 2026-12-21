@@ -1,0 +1,1 @@
+Brown. <break time="1.5s" /> Circle. <break time="1.5s" /> Square. <break time="1.5s" /> Triangle. <break time="1.5s" /> Heart. <break time="1.5s" /> Rectangle. <break time="1.5s" /> Oval. <break time="1.5s" /> Diamond.

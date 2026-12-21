@@ -1,0 +1,1 @@
+Car. <break time="1.5s" /> Egg. <break time="1.5s" /> Cow. <break time="1.5s" /> Fox. <break time="1.5s" /> Cake. <break time="1.5s" /> Book. <break time="1.5s" /> Star. <break time="1.5s" /> Apples. <break time="1.5s" /> Balls. <break time="1.5s" /> Stars.

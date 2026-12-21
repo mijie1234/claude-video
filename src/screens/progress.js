@@ -1,6 +1,6 @@
 // Child-friendly progress screen: stars, worlds, badges.
 import { el, btn } from '../ui.js';
-import { t } from '../i18n.js';
+import { t, u, uN, join } from '../i18n.js';
 import { speak, stopSpeech } from '../audio.js';
 import { state } from '../state.js';
 import { WORLDS, BADGES } from '../data.js';
@@ -34,6 +34,6 @@ export function mountProgress(root, { go }) {
           el('span', { class: 'badge-name' }, t(b.name)));
       }))));
   root.append(screen);
-  speak(`${t('totalStars')}: ${total}`);
+  speak(join(u('totalStars'), uN(total)));
   return () => { stopSpeech(); screen.remove(); };
 }

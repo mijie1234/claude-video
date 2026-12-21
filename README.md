@@ -2,8 +2,8 @@
 
 A bilingual (**Bahasa Melayu / English**) 3D educational adventure game for children aged **3–6**.
 Runs in any modern browser on phones, tablets and computers. Built with **Three.js** + **Vite**, no external assets
-(all 3D models are built from primitives, music and sound effects are synthesized, narration uses the device's
-built-in speech voices), so it loads fast and works offline once loaded.
+(all 3D models are built from primitives, music and sound effects are synthesized, and the voice narration is
+recorded and bundled with the game), so it works offline once loaded.
 
 ## Play / develop
 
@@ -37,8 +37,14 @@ No ads, no accounts, no network calls, no analytics. Progress and artwork are st
 `localStorage` on the device.
 
 ### Notes
-* Voice narration uses the Web Speech API. If the device has no Malay voice, an Indonesian voice (closest match) is used,
-  and the parent area says so.
+* Voice narration is recorded with ElevenLabs (English: "Emma – Bright Kids Educator", Bahasa Melayu:
+  "Aisyah – Patient Malay School Tutor"). Each language is one audio sprite in `src/narration/` (`<lang>.mp3` + a
+  manifest of clip offsets), and sentences are assembled from clips (e.g. *"Find the letter"* + *"B"*).
+  If a sentence has no recording or the audio can't load, the device's built-in speech voice is used instead.
+* To re-record after changing text: `node scripts/narration-script.mjs` writes the recording script to
+  `scripts/narration/`. Record each `*.prompt.txt` as one take (eleven_multilingual_v2), save it as `<take>.mp3`
+  (e.g. `en-vocab-01.mp3`) in one folder, then run
+  `python3 scripts/build-narration.py <folder>` (needs ffmpeg + numpy) to rebuild the sprites.
 * If WebGL is unavailable the game switches to a simpler 2D view so every activity still works.
 * Browsers only allow sound after a tap, so the game starts with a big *Tap to start* button.
 
@@ -55,7 +61,9 @@ src/
   i18n.js            all English / Bahasa Melayu text
   data.js            alphabet words, spelling words, worlds & missions, badges
   coloring-pages.js  SVG line-art pages
-  audio.js           speech narration, synthesized SFX and background music
+  audio.js           voice (recorded clips, device speech fallback), synthesized SFX and background music
+  narration.js       loads and plays the recorded narration sprites
+  narration/         en / ms narration audio + clip manifests
   rewards.js         stars, badges, unlocking
   state.js           local save data
 ```

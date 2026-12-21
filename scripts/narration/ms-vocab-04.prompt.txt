@@ -1,0 +1,1 @@
+empat. <break time="1.5s" /> lima. <break time="1.5s" /> enam. <break time="1.5s" /> tujuh. <break time="1.5s" /> lapan. <break time="1.5s" /> sembilan. <break time="1.5s" /> sepuluh. <break time="1.5s" /> sebelas. <break time="1.5s" /> dua belas. <break time="1.5s" /> tiga belas.

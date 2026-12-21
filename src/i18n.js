@@ -1,7 +1,7 @@
 // Bilingual strings: English (en) and Bahasa Melayu (ms).
 import { state } from './state.js';
 
-const S = {
+export const STRINGS = {
   title: { en: 'Little Explorer World', ms: 'Dunia Penjelajah Cilik' },
   tapToStart: { en: 'Tap to start!', ms: 'Sentuh untuk mula!' },
   loading: { en: 'Loading...', ms: 'Memuatkan...' },
@@ -71,6 +71,8 @@ const S = {
   qAdd: { en: '{A} plus {B} makes how many?', ms: '{A} tambah {B} jadi berapa?' },
   qSub: { en: '{A} take away {B} leaves how many?', ms: '{A} tolak {B} tinggal berapa?' },
   qPattern: { en: 'What comes next?', ms: 'Apa yang seterusnya?' },
+  eqAdd: { en: '{A} plus {B} makes {C}', ms: '{A} tambah {B} jadi {C}' },
+  eqSub: { en: '{A} take away {B} leaves {C}', ms: '{A} tolak {B} tinggal {C}' },
   qNumberCount: { en: 'Show me {N}! Which group has {N}?', ms: 'Kumpulan mana ada {N}?' },
   left: { en: 'Left', ms: 'Kiri' },
   right: { en: 'Right', ms: 'Kanan' },
@@ -252,7 +254,7 @@ export const NUMBER_WORDS = {
 export function lang() { return state.data.lang || 'en'; }
 
 export function t(key, params) {
-  const entry = S[key];
+  const entry = STRINGS[key];
   if (!entry) { console.warn('missing string', key); return key; }
   let s = entry[lang()] ?? entry.en;
   if (Array.isArray(s)) s = s[Math.floor(Math.random() * s.length)];
@@ -275,3 +277,57 @@ export function letterSpeech(L) {
   return LETTER_SPEECH[lang()][i];
 }
 export function numberWord(n) { return NUMBER_WORDS[lang()][n] ?? String(n); }
+
+// ---------- Utterances: text for the device voice + "parts" that map to recorded clips ----------
+// A part is the normalised text of one recorded clip (letters use "L:X"). Sentences with blanks
+// ("Which picture starts with {L}?") are recorded as their fixed pieces and joined with the slot clips.
+
+/** Normalise text to the key of its recorded clip. */
+export function clipKey(s) {
+  return String(s).toLowerCase().normalize('NFC').replace(/[^\p{L}\p{N}:]+/gu, ' ').trim();
+}
+
+/** Split a template into literal pieces and slot names: "Tap the {C} balloon!" -> ["Tap the", {slot:"C"}, "balloon!"]. */
+export function splitTemplate(str) {
+  const out = [];
+  str.split(/(\{[A-Z]\})/).forEach((piece) => {
+    const m = piece.match(/^\{([A-Z])\}$/);
+    if (m) out.push({ slot: m[1] });
+    else if (clipKey(piece)) out.push(piece.trim());
+  });
+  return out;
+}
+
+/** Utterance for a letter, a number or a word, used to fill template slots. */
+export const uL = (L) => ({ text: letterSpeech(L), parts: ['L:' + L.toUpperCase()] });
+export const uN = (n) => ({ text: numberWord(n), parts: [clipKey(numberWord(n))] });
+export const uW = (w) => ({ text: String(w), parts: [clipKey(w)] });
+
+/** Utterance for a string key, with slot params (utterances, numbers or plain strings). */
+export function u(key, params = {}) {
+  const entry = STRINGS[key];
+  if (!entry) return { text: key, parts: null };
+  let s = entry[lang()] ?? entry.en;
+  if (Array.isArray(s)) s = s[Math.floor(Math.random() * s.length)];
+  const pieces = splitTemplate(s);
+  const parts = [];
+  let text = s;
+  for (const p of pieces) {
+    if (typeof p === 'string') { parts.push(clipKey(p)); continue; }
+    let v = params[p.slot];
+    if (typeof v === 'number') v = uN(v);
+    else if (typeof v === 'string') v = uW(v);
+    if (!v) return { text: t(key, params), parts: null };
+    text = text.split('{' + p.slot + '}').join(v.text);
+    if (v.parts) parts.push(...v.parts); else return { text, parts: null };
+  }
+  return { text, parts };
+}
+
+/** Join several utterances (or plain strings, which have no recording) into one. */
+export function join(...list) {
+  const items = list.flat().filter(Boolean);
+  const text = items.map((x) => (typeof x === 'string' ? x : x.text)).join('. ');
+  const parts = items.every((x) => typeof x !== 'string' && x.parts) ? items.flatMap((x) => x.parts) : null;
+  return { text, parts };
+}

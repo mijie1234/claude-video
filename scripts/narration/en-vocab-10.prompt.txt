@@ -1,0 +1,1 @@
+Ducks. <break time="1.5s" /> Flowers. <break time="1.5s" /> Cupcakes. <break time="1.5s" /> Blocks. <break time="1.5s" /> Red. <break time="1.5s" /> Blue. <break time="1.5s" /> Yellow. <break time="1.5s" /> Green. <break time="1.5s" /> Purple. <break time="1.5s" /> Pink.

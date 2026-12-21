@@ -1,0 +1,1 @@
+ke. <break time="1.5s" /> el. <break time="1.5s" /> em. <break time="1.5s" /> en. <break time="1.5s" /> o. <break time="1.5s" /> pi. <break time="1.5s" /> kiu. <break time="1.5s" /> ar. <break time="1.5s" /> es. <break time="1.5s" /> ti.
