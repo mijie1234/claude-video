@@ -7,6 +7,7 @@ import { state } from './state.js';
 import { t, u, lang } from './i18n.js';
 import { el, btn, toast } from './ui.js';
 import { unlockAudio, speak, sfx } from './audio.js';
+import { demoBadge } from './edition.js';
 
 const loadingFill = document.getElementById('loading-fill');
 const loadingText = document.getElementById('loading-text');
@@ -121,6 +122,8 @@ async function boot() {
   }
   const start = () => {
     go('menu');
+    const badge = demoBadge();
+    if (badge) document.body.append(badge);
   };
   if (!state.data.lang) welcome(start); else splash(start);
 

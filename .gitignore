@@ -2,3 +2,8 @@ node_modules
 dist
 dist-single
 .DS_Store
+
+# local shop settings for the sales site
+.env.site
+dist-site
+.netlify

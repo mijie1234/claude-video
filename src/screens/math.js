@@ -6,6 +6,7 @@ import { runQuiz } from './quiz.js';
 import { awardPractice } from '../rewards.js';
 import { scene3d } from '../scene3d.js';
 import { state } from '../state.js';
+import { allowed, showFullVersion } from '../edition.js';
 
 export function mountMath(root, { go }) {
   let cleanupChild = null;
@@ -36,6 +37,7 @@ export function mountMath(root, { go }) {
         el('div', { class: 'top-title' }, t('mathTitle'))),
       el('div', { class: 'hub-sub' }, t('abcPick')),
       el('div', { class: 'card-grid many' }, ...games.map((g) => {
+        if (!allowed('math', g.id)) return btn(g.label, showFullVersion, { cls: 'card demo-locked', icon: '🔒', color: g.color, sound: null });
         const b = btn(g.label, () => startQuiz(g), { cls: 'card' + (g.age > age ? ' later' : ''), icon: g.icon, color: g.color });
         if (g.age > age) b.append(el('span', { class: 'age-tag' }, t('forAge', { A: g.age })));
         return b;

@@ -49,6 +49,12 @@ No ads, no accounts, no network calls, no analytics. Progress and artwork are st
 * If WebGL is unavailable the game switches to a simpler 2D view so every activity still works.
 * Browsers only allow sound after a tap, so the game starts with a big *Tap to start* button.
 
+## Selling it online
+
+`npm run build:site` builds a complete shop into `dist-site/`: a bilingual sales page, a free demo at `/demo/`
+and the full game at `/play/`, unlocked after a Stripe payment (Netlify Functions + an Edge Function guard).
+Step-by-step setup (in Bahasa Melayu): **[SELLING.md](SELLING.md)**.
+
 ## Code map
 
 ```
@@ -66,5 +72,6 @@ src/
   narration.js       loads and plays the recorded narration sprites
   narration/         en / ms narration audio + clip manifests
   rewards.js         stars, badges, unlocking
+  edition.js         demo vs full edition (what the free demo includes, grown-up purchase screen)
   state.js           local save data
 ```

@@ -8,7 +8,8 @@
     "dev": "vite --host",
     "build": "vite build",
     "build:single": "vite build --mode single",
-    "preview": "vite preview --host"
+    "preview": "vite preview --host",
+    "build:site": "node scripts/build-site.mjs"
   },
   "dependencies": {
     "@fontsource/baloo-2": "^5.0.0",

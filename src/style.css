@@ -330,3 +330,17 @@ body.no3d { background: linear-gradient(#7fd3ff, #c9f0ff 55%, #8fdc6a 55%); }
 .summary td:last-child { text-align: right; font-weight: 800; }
 .summary tr.sub td { font-size: 16px; opacity: .85; }
 .settings > .btn3d.red { margin-top: 12px; }
+
+/* ---------- demo edition ---------- */
+.demo-locked { filter: saturate(0.35); opacity: 0.8; }
+.demo-locked .btn-icon { font-size: 1.1em; }
+.page-card.demo-locked svg { opacity: 0.45; }
+.demo-badge { position: fixed; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 40; pointer-events: none;
+  background: #ffd23f; color: #5a3b00; font-weight: 800; font-size: 13px; letter-spacing: 2px; padding: 2px 12px;
+  border-radius: 999px; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+.full-version { text-align: center; padding: 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.full-version h2 { margin: 0; }
+.full-version p { margin: 0; max-width: 440px; font-size: 19px; }
+.fv-icon { font-size: 54px; line-height: 1; }
+a.fv-buy { text-decoration: none; display: inline-flex; padding: 12px 26px; font-size: 22px; --c: #3ecf5a; }
+.demo-info { border: 3px dashed #ffd23f; border-radius: 20px; padding: 6px 14px 14px; margin: 10px 0; }

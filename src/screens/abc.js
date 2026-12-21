@@ -7,6 +7,7 @@ import { createStage } from '../stage.js';
 import { runQuiz } from './quiz.js';
 import { awardPractice } from '../rewards.js';
 import { scene3d } from '../scene3d.js';
+import { allowed, showFullVersion } from '../edition.js';
 
 const COLORS = ['#ff4d4d', '#3d8bff', '#ffb020', '#3ecf5a', '#a45cff', '#ff7ec4', '#16c1c8'];
 
@@ -33,7 +34,9 @@ export function mountAbc(root, { go }) {
         el('div', { class: 'top-title' }, t('abcTitle'))),
       el('div', { class: 'hub-sub' }, t('abcPick')),
       el('div', { class: 'card-grid' }, ...games.map((g) =>
-        btn(g.label, () => (g.id === 'learn' ? showLearn() : startQuiz(g)), { cls: 'card', icon: g.icon, color: g.color }))),
+        allowed('abc', g.id)
+          ? btn(g.label, () => (g.id === 'learn' ? showLearn() : startQuiz(g)), { cls: 'card', icon: g.icon, color: g.color })
+          : btn(g.label, showFullVersion, { cls: 'card demo-locked', icon: '🔒', color: g.color, sound: null }))),
     );
     speak(join(u('abcTitle'), u('abcPick')));
   }

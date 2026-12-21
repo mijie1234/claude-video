@@ -7,6 +7,7 @@ import { state } from '../state.js';
 import { WORLDS } from '../data.js';
 import { worldsCompleted, missionsCompleted, worldStars } from '../rewards.js';
 import { scene3d } from '../scene3d.js';
+import { DEMO, BUY_URL } from '../edition.js';
 
 export function mountParents(root, { go }) {
   if (scene3d.ok) scene3d.setMode('studio');
@@ -77,6 +78,9 @@ export function mountParents(root, { go }) {
           toggle(t('sound'), 'sound'),
           toggle(t('music'), 'music', (v) => { setMusic(v); if (v) unlockAudio(); }),
           toggle(t('voice'), 'voice', (v) => { if (!v) stopSpeech(); })),
+        DEMO ? el('div', { class: 'demo-info' },
+          el('h3', {}, '🧭 ' + t('fullGrownTitle')), el('p', { class: 'note' }, t('fullGrownText')),
+          el('a', { class: 'btn3d green fv-buy', href: BUY_URL, target: '_top' }, el('span', { class: 'btn-label' }, t('fullBuy')))) : null,
         el('h3', {}, '📈 ' + t('learning')), summary,
         el('h3', {}, '🛡️ Privacy / Privasi'), el('p', { class: 'note' }, t('privacy')),
         !state.storageOk ? el('p', { class: 'note warn' }, t('storageWarn')) : null,

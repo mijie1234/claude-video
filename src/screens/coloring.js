@@ -3,6 +3,7 @@ import { el, btn, toast, confirmDialog, modal, confetti } from '../ui.js';
 import { t, u, join, nm } from '../i18n.js';
 import { speak, sfx, stopSpeech } from '../audio.js';
 import { PAGES, PALETTE } from '../coloring-pages.js';
+import { allowed, showFullVersion } from '../edition.js';
 import { state } from '../state.js';
 import { checkBadges } from '../rewards.js';
 import { scene3d } from '../scene3d.js';
@@ -99,7 +100,8 @@ export function mountColoring(root, { go }) {
       grid.innerHTML = '';
       [...tabs.children].forEach((b) => b.classList.toggle('active', b.dataset.cat === category));
       PAGES.filter((p) => p.cat === category).forEach((p) => {
-        const card = btn(nm(p.name), () => openPage(p), { cls: 'page-card' });
+        const open = allowed('coloring', p.id);
+        const card = btn(nm(p.name), () => (open ? openPage(p) : showFullVersion()), { cls: 'page-card' + (open ? '' : ' demo-locked'), icon: open ? null : '🔒', sound: open ? 'tap' : null });
         card.prepend(buildSvg(p));
         grid.append(card);
       });

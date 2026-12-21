@@ -5,6 +5,7 @@ import { speak, sfx, stopSpeech } from '../audio.js';
 import { WORLDS } from '../data.js';
 import { state } from '../state.js';
 import { scene3d } from '../scene3d.js';
+import { allowed, showFullVersion } from '../edition.js';
 import { runQuiz } from './quiz.js';
 import {
   worldUnlocked, worldDone, worldStars, missionUnlocked, currentWorldIndex, awardMission,
@@ -20,7 +21,7 @@ export function mountMap(root, { go, params = {} }) {
 
   function worldsForScene() {
     const cur = currentWorldIndex();
-    return WORLDS.map((w, i) => ({ id: w.id, theme: w.theme, color: w.color, locked: !worldUnlocked(i), current: i === cur }));
+    return WORLDS.map((w, i) => ({ id: w.id, theme: w.theme, color: w.color, locked: !worldUnlocked(i) || !allowed('world', i), current: i === cur }));
   }
 
   function showMap(celebrate = null) {
@@ -35,7 +36,7 @@ export function mountMap(root, { go, params = {} }) {
     screen.append(top, tip);
 
     labels = WORLDS.map((w, i) => {
-      const unlocked = worldUnlocked(i);
+      const unlocked = worldUnlocked(i) && allowed('world', i);
       const stars = worldStars(i);
       const max = w.missions.length * 3;
       const lb = el('button', { class: 'island-label' + (unlocked ? '' : ' locked') + (worldDone(i) ? ' done' : ''), type: 'button' },
@@ -67,6 +68,7 @@ export function mountMap(root, { go, params = {} }) {
 
   function openWorld(i) {
     const w = WORLDS[i];
+    if (!allowed('world', i)) { showFullVersion(); return; }
     if (!worldUnlocked(i)) {
       sfx.play('gentle');
       toast('🔒 ' + t('locked'));
@@ -135,6 +137,7 @@ export function mountMap(root, { go, params = {} }) {
   function celebrateWorld(wi) {
     const w = WORLDS[wi];
     const next = WORLDS[wi + 1];
+    if (next && !allowed('world', wi + 1)) return celebrateDemoEnd(w, next);
     sfx.play('fanfare');
     confetti(140);
     if (scene3d.ok) {
@@ -149,6 +152,21 @@ export function mountMap(root, { go, params = {} }) {
       next ? el('div', { class: 'cel-next', style: { '--wc': next.color } }, next.emoji, ' ', t(next.id)) : el('div', { class: 'cel-next' }, '🏆')),
     { cls: 'celebrate-modal' });
     speak(next ? join(u('worldComplete'), u('unlocked'), u(next.id)) : join(u('worldComplete'), u('allComplete')));
+  }
+
+  // Demo edition: World 1 done, the next world is in the full game.
+  function celebrateDemoEnd(w, next) {
+    sfx.play('fanfare');
+    confetti(140);
+    if (scene3d.ok) scene3d.mascot.play('celebrate');
+    const m = modal(el('div', { class: 'celebrate' },
+      el('div', { class: 'cel-emoji' }, w.emoji, '🎉'),
+      el('h2', {}, `${t(w.id)} — ${t('worldComplete')}`),
+      el('div', { class: 'cel-next', style: { '--wc': next.color } }, '🔒 ', next.emoji, ' ', t(next.id)),
+      el('p', {}, t('fullAsk')),
+      btn(t('parentGate'), () => { m.close(); showFullVersion(); }, { cls: 'small', icon: '👪' })),
+    { cls: 'celebrate-modal' });
+    speak(u('worldComplete'));
   }
 
   showMap(params.celebrate ?? null);

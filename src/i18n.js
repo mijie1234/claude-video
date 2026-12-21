@@ -175,6 +175,17 @@ export const STRINGS = {
   bStars50: { en: 'Star Collector', ms: 'Pengumpul Bintang' },
   bSuper: { en: 'Super Explorer', ms: 'Penjelajah Super' },
 
+  // demo edition
+  fullTitle: { en: 'This is in the full game!', ms: 'Ini dalam permainan penuh!' },
+  fullAsk: { en: 'Ask a grown-up to unlock all the worlds and games.', ms: 'Minta orang dewasa buka semua dunia dan permainan.' },
+  fullGrownTitle: { en: 'Little Explorer World, full version', ms: 'Little Explorer World, versi penuh' },
+  fullGrownText: {
+    en: 'All 5 worlds and 21 missions, every ABC and math game, all 10 coloring pages. One payment, no ads, no subscription, no data collected.',
+    ms: 'Kesemua 5 dunia dan 21 misi, semua permainan ABC dan matematik, kesemua 10 halaman mewarna. Bayar sekali, tiada iklan, tiada langganan, tiada data dikumpul.',
+  },
+  fullBuy: { en: 'See the full version', ms: 'Lihat versi penuh' },
+  demoBadge: { en: 'DEMO', ms: 'DEMO' },
+
   // parents
   parentGate: { en: 'For grown-ups', ms: 'Untuk orang dewasa' },
   parentQ: { en: 'Please answer to continue: {A} × {B} = ?', ms: 'Sila jawab untuk teruskan: {A} × {B} = ?' },
