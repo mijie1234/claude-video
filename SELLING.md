@@ -30,7 +30,7 @@ percuma untuk dibuka; Stripe mengenakan yuran bagi setiap transaksi.
 2. **Settings → Payment methods:** hidupkan **FPX** (dan kad, GrabPay jika mahu).
 3. Mula dalam **Test mode** (suis di atas kanan) untuk mencuba dahulu.
 4. **Product catalog → Add product:** nama `Little Explorer World: versi penuh`, harga **sekali bayar**
-   (contoh RM 19.90), mata wang MYR.
+   (contoh RM 9.90), mata wang MYR.
 5. **Payment Links → New:** pilih produk tadi. Di tab **After payment**, pilih
    *"Don't show confirmation page"* → *redirect* ke:
    ```
@@ -57,7 +57,7 @@ percuma untuk dibuka; Stripe mengenakan yuran bagi setiap transaksi.
    | `UNLOCK_SECRET` | rentetan rawak panjang, contoh hasil `openssl rand -hex 32` (minimum 16 aksara, jangan tukar selepas mula menjual, nanti pas lama tidak sah) |
    | `STRIPE_PAYMENT_LINK_ID` | `plink_...` dari Langkah 1.6 |
    | `SITE_BUY_URL` | `https://buy.stripe.com/...` dari Langkah 1.6 |
-   | `SITE_PRICE` | harga yang dipaparkan, contoh `RM 19.90` (mesti sama dengan harga di Stripe) |
+   | `SITE_PRICE` | harga yang dipaparkan, contoh `RM 9.90` (mesti sama dengan harga di Stripe) |
    | `SITE_BUSINESS_NAME` | nama perniagaan anda |
    | `SITE_REG_NO` | nombor pendaftaran SSM |
    | `SITE_ADDRESS` | alamat perniagaan |

@@ -5,7 +5,7 @@
 //
 // Shop details come from environment variables (set them in Netlify, or in a local .env.site file):
 //   SITE_BUY_URL        your Stripe Payment Link, e.g. https://buy.stripe.com/...
-//   SITE_PRICE          price shown on the page, e.g. "RM 19.90" (must match the price in Stripe)
+//   SITE_PRICE          price shown on the page, e.g. "RM 9.90" (must match the price in Stripe)
 //   SITE_BUSINESS_NAME  business / seller name          (required on Malaysian online shops)
 //   SITE_REG_NO         SSM registration number         (required on Malaysian online shops)
 //   SITE_ADDRESS        business address                (required on Malaysian online shops)
@@ -27,7 +27,7 @@ if (existsSync('.env.site')) {
 
 const FIELDS = {
   SITE_BUY_URL: '#buy',
-  SITE_PRICE: 'RM 19.90',
+  SITE_PRICE: 'RM 9.90',
   SITE_BUSINESS_NAME: '[NAMA PERNIAGAAN ANDA]',
   SITE_REG_NO: '[No. SSM]',
   SITE_ADDRESS: '[Alamat perniagaan]',
