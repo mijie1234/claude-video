@@ -190,13 +190,23 @@ Simpan tangkapan skrin jawapan **dan** izin mereka. Untuk iklan berbayar nanti, 
 - Bawa tablet/telefon dengan demo sudah dibuka. Biar cikgu cuba sendiri 1 minit.
 - Mulakan dengan tadika di Langkawi (kelebihan tempatan: "perniagaan anak Langkawi").
 
-> **Nota:** Buat masa ini setiap pembelian adalah untuk satu keluarga. Jika tadika mahu lesen untuk seluruh kelas atau kod untuk dijual semula kepada ibu bapa, beritahu saya. Ciri **kod akses** boleh ditambah.
+### Jual kod akses kepada tadika
+Laman kini ada **kod akses** (lihat `SELLING.md`, Langkah 4). Cara guna dengan tadika:
+1. Tadika setuju jumlah kod (contoh 20 untuk satu kelas). Harga borong anda tetapkan sendiri. Contohnya diskaun kecil untuk 10 kod ke atas, supaya tadika boleh jual semula pada RM 9.90 atau beri sebagai hadiah.
+2. Buka `/admin/codes`, jana 20 kod dengan label nama tadika, dan cetak kad.
+3. Tadika beri satu kad kepada setiap keluarga. Ibu bapa buka `/kod` dan masukkan kod.
+4. Simpan CSV sebagai rekod. Jika ada kod tersebar di media sosial, batalkan melalui `REVOKED_CODES`.
 
 ---
 
 ## Shopee
 
-Shopee Malaysia mempunyai syarat ketat untuk produk digital, dan sistem pembukaan permainan sekarang bergantung pada pembayaran Stripe. **Cadangan: jangan senaraikan di Shopee dahulu.** Jika mahu jual di Shopee (atau Lazada, TikTok Shop), saya perlu bina **kod akses** (pembeli Shopee terima kod → masukkan di laman → permainan terbuka). Beritahu saya jika mahu. Sebelum itu, semak polisi produk digital Shopee terkini.
+Kod akses sudah ada, jadi secara teknikal anda boleh jual di Shopee (atau Lazada, TikTok Shop): pembeli bayar → anda hantar satu kod melalui chat Shopee → pembeli masukkan di `/kod`.
+
+**Sebelum menyenaraikan, semak polisi produk digital / voucher Shopee Malaysia terkini.** Syaratnya ketat dan boleh berubah, dan senarai yang melanggar boleh diturunkan. Jika dibenarkan:
+- Jana kod dalam kumpulan kecil (contoh 20) dengan label "Shopee [bulan]" supaya mudah dijejak.
+- Satu kod setiap pesanan. Tandakan dalam CSV nombor pesanan yang menerima kod itu.
+- Ambil kira yuran Shopee semasa menetapkan harga di sana.
 
 ---
 
@@ -229,5 +239,5 @@ Shopee Malaysia mempunyai syarat ketat untuk produk digital, dan sistem pembukaa
 
 ## Langkah seterusnya (bila sudah ada jualan)
 1. **Domain sendiri** (contoh `littleexplorer.my`, ±RM 50–80/tahun) lebih mudah diingat daripada alamat workers.dev. Sambung di Cloudflare → kidseducation → Domains.
-2. **Kod akses / lesen tadika** untuk Shopee, TikTok Shop dan sekolah.
+2. ✅ **Kod akses** sudah siap. Mula tawarkan kepada tadika (lihat bahagian tadika di atas).
 3. **Promosi bermusim:** cuti sekolah, Hari Kanak-kanak (Okt), awal tahun persekolahan (Jan), Hari Raya ("hadiah ilmu").

@@ -52,7 +52,7 @@ No ads, no accounts, no network calls, no analytics. Progress and artwork are st
 ## Selling it online
 
 `npm run build:site` builds a complete shop into `dist-site/`: a bilingual sales page, a free demo at `/demo/`
-and the full game at `/play/`, unlocked after a Stripe payment (Cloudflare Worker in `worker/` + `wrangler.jsonc`, or Cloudflare Pages `functions/`, or Netlify; shared logic in `server/`).
+and the full game at `/play/`, unlocked after a Stripe payment or with an access code from `/admin/codes` (Cloudflare Worker in `worker/` + `wrangler.jsonc`, or Cloudflare Pages `functions/`, or Netlify; shared logic in `server/`).
 Step-by-step setup (in Bahasa Melayu): **[SELLING.md](SELLING.md)**.
 
 ## Code map

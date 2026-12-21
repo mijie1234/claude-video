@@ -10,22 +10,7 @@
 //   STRIPE_PAYMENT_LINK_ID   optional, plink_...: only accept purchases made through this payment link
 //   SITE_EMAIL               optional, support address shown on error pages
 import { makePass, passCookie } from './pass.js';
-
-
-
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-function page(title, body, status = 200, headers = {}) {
-  const html = `<!DOCTYPE html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>${esc(title)}</title><link rel="stylesheet" href="/site.css"></head>
-<body class="simple"><main class="card-page">${body}</main></body></html>`;
-  return new Response(html, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', ...headers } });
-}
-
-function support(env) {
-  const e = env.SITE_EMAIL;
-  return e ? ` <a href="mailto:${esc(e)}">${esc(e)}</a>` : '';
-}
+import { esc, page, support } from './html.js';
 
 export async function handleUnlock(req, env) {
   const STRIPE_API = env.STRIPE_API_BASE || 'https://api.stripe.com';

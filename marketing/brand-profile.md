@@ -52,7 +52,7 @@
 - **Hard-sell rules:** No hard selling in FB groups (follow the admin's rules; many forbid links). Give value first, link in the comments or on request.
 
 ## Channels
-- **Active platforms:** Facebook (page + groups), Instagram, TikTok, WhatsApp (status, groups, broadcast), kindergartens (direct visits / WhatsApp). Shopee later, once access codes exist (purchases currently unlock only through Stripe).
+- **Active platforms:** Facebook (page + groups), Instagram, TikTok, WhatsApp (status, groups, broadcast), kindergartens (direct visits / WhatsApp). Access codes now exist (`/kod`, generated at `/admin/codes`), so kindergartens can buy in bulk and Shopee is possible once its digital-product policy is checked.
 - **Ad budget:** RM 0 for now (organic). Boost only the posts that are proven to perform.
 - **Posting cadence (start):** TikTok/Reels 4×/week · FB/IG feed 3×/week · WhatsApp status daily · 1 FB group post/day (different groups).
 - **Languages / markets:** Malaysia. BM first, English for urban/mixed audiences.

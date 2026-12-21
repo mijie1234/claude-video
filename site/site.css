@@ -26,6 +26,7 @@ nav a { color: var(--ink); text-decoration: none; font-weight: 600; }
 .button.big { font-size: 21px; padding: 14px 28px; }
 .button.green { background: var(--green); }
 .button.light { background: #eef4ff; color: var(--ink); }
+button.button { border: 0; cursor: pointer; font-family: inherit; font-size: inherit; }
 
 .hero { display: grid; grid-template-columns: 1fr 1.15fr; gap: 36px; align-items: center; padding: 48px 6vw 56px; background: linear-gradient(180deg, var(--sky), #fff); }
 .hero h1 { font-size: clamp(34px, 5vw, 56px); }
@@ -81,3 +82,12 @@ body.simple { background: var(--sky); }
   .card-page { margin: 16px; padding: 20px; }
   nav a:not(:last-child) { display: none; }
 }
+
+/* access code form (/kod, /admin/codes) */
+.code-form { display: grid; gap: 10px; margin: 18px 0; max-width: 460px; }
+.code-form label { font-weight: 800; }
+.code-form input[type=text], .code-form input:not([type]), .code-form input[type=number] { font: inherit; font-size: 20px; padding: 12px 14px; border: 2px solid #cfc8e2; border-radius: 12px; }
+.code-form input#code { font-family: ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; }
+.code-form input:focus { outline: 3px solid var(--blue); border-color: var(--blue); }
+.code-form .button { justify-self: start; border: 0; cursor: pointer; font-family: inherit; }
+.error { background: #fff0f0; border: 2px solid #f3b3b3; border-radius: 12px; padding: 10px 14px; }

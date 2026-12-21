@@ -1,11 +1,13 @@
 // Signed "full version" pass, stored in a cookie after a verified purchase.
-// Format: <checkout session id>.<expiry unix seconds>.<HMAC-SHA256 signature, base64url>
+// Format: <id>.<expiry unix seconds>.<HMAC-SHA256 signature, base64url>
+// <id> is a Stripe checkout session id (cs_live_...) or code_<serial> for an access code (server/codes.js).
 // Uses Web Crypto only, so the same code runs in Netlify Functions (Node) and Edge Functions (Deno).
 
 export const COOKIE = 'lew_pass';
 export const MAX_AGE = 60 * 60 * 24 * 365 * 3; // 3 years
 
 const enc = new TextEncoder();
+const PASS_ID = /^(cs_(test|live)_[A-Za-z0-9]+|code_[0-9A-Z]{5})$/;
 
 function b64url(bytes) {
   let s = '';
@@ -22,6 +24,7 @@ async function sign(secret, payload) {
 }
 
 export async function makePass(secret, sessionId, now = Date.now()) {
+  if (!PASS_ID.test(sessionId)) throw new Error('bad pass id');
   if (!secret || secret.length < 16) throw new Error('UNLOCK_SECRET must be at least 16 characters');
   const payload = `${sessionId}.${Math.floor(now / 1000) + MAX_AGE}`;
   return `${payload}.${await sign(secret, payload)}`;
@@ -32,14 +35,14 @@ export async function checkPass(secret, value, now = Date.now()) {
   const parts = value.split('.');
   if (parts.length !== 3) return false;
   const [sid, exp, sig] = parts;
-  if (!/^cs_(test|live)_[A-Za-z0-9]+$/.test(sid) || !/^\d+$/.test(exp)) return false;
+  if (!PASS_ID.test(sid) || !/^\d+$/.test(exp)) return false;
   if (Number(exp) * 1000 < now) return false;
   const good = await sign(secret, `${sid}.${exp}`);
   // constant-time compare
   if (good.length !== sig.length) return false;
   let diff = 0;
   for (let i = 0; i < good.length; i++) diff |= good.charCodeAt(i) ^ sig.charCodeAt(i);
-  return diff === 0;
+  return diff === 0 ? sid : false;
 }
 
 export function readCookie(header, name = COOKIE) {

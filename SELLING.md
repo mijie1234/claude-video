@@ -103,6 +103,27 @@ Repositori ini juga ada `netlify.toml`, `netlify/functions/` dan `netlify/edge-f
    dalam mod live, kemudian kemas kini `STRIPE_SECRET_KEY`, `STRIPE_PAYMENT_LINK_ID` dan `SITE_BUY_URL`
    di Cloudflare, dan *deploy* semula.
 
+## Langkah 4 (pilihan): Kod akses untuk tadika, Shopee dan hadiah
+
+Untuk jualan di luar Stripe (tadika beli secara pukal, pesanan Shopee, hadiah), anda boleh menjana **kod akses**.
+Ibu bapa membuka `https://<laman anda>/kod`, memasukkan kod (contoh `LEW-AB12-CD34-EF56`), dan versi penuh terbuka.
+
+1. Di Cloudflare → **kidseducation** → **Settings → Variables and Secrets**, tambah `ADMIN_PASSWORD`
+   (jenis **Secret**, minimum 12 aksara, kata laluan yang hanya anda tahu). Tanpanya, halaman admin tidak wujud.
+2. Buka `https://<laman anda>/admin/codes`. Pelayar akan meminta nama pengguna (isi apa-apa) dan kata laluan (`ADMIN_PASSWORD`).
+3. Pilih bilangan kod (1–500) dan untuk siapa (contoh "Tadika Seri Mutiara"), kemudian tekan **Jana kod**.
+   Cetak kad (setiap kad ada kod dan arahan) atau tandakan **Muat turun CSV** untuk Excel/Google Sheets.
+   Lajur `link` dalam CSV ialah pautan terus (`/kod?code=...`) yang boleh dihantar melalui WhatsApp atau dijadikan kod QR.
+
+**Perlu tahu:**
+- Kod **tidak disimpan** di pelayan. Ia ditandatangani dengan `UNLOCK_SECRET`, jadi tiada siapa boleh meneka atau
+  mencipta kod tanpa rahsia itu. Simpan cetakan atau CSV sebagai rekod siapa dapat kod mana.
+- **Jangan tukar `UNLOCK_SECRET`.** Jika ditukar, semua kod dan pas lama tidak sah lagi.
+- Satu kod = satu keluarga. Ia boleh dimasukkan pada beberapa peranti keluarga itu.
+- **Batalkan kod yang tersebar:** tambah pemboleh ubah `REVOKED_CODES` (jenis *Text*) dengan kod itu
+  (beberapa kod dipisahkan dengan koma). Kod itu tidak boleh digunakan lagi, dan peranti yang sudah menggunakannya
+  akan dikunci semula. Perubahan pemboleh ubah berkuat kuasa selepas anda menyimpannya (tiada build semula diperlukan).
+
 ---
 
 ## Senarai semak undang-undang & perniagaan (Malaysia)
