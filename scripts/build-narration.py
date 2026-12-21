@@ -22,10 +22,13 @@ OUT_DIR = os.path.join(ROOT, 'src', 'narration')
 GAP = 0.25        # silence between clips in the sprite
 PAD = 0.04        # silence kept around each clip
 TARGET_RMS_DB = -19.0
+TEMPO = 0.85      # slow the recordings down for small children (pitch and voice character are kept)
 
 
 def decode(path):
-    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'],
+    stretch = f'rubberband=tempo={TEMPO}:formant=preserved:pitchq=quality:transients=smooth,' if TEMPO != 1 else ''
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-af', stretch + f'aresample={SR}', '-ac', '1',
+                          '-f', 'f32le', '-'],
                          capture_output=True, check=True).stdout
     return np.frombuffer(raw, dtype=np.float32).copy()
 

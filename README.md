@@ -40,6 +40,7 @@ No ads, no accounts, no network calls, no analytics. Progress and artwork are st
 * Voice narration is recorded with ElevenLabs (English: "Emma – Bright Kids Educator", Bahasa Melayu:
   "Aisyah – Patient Malay School Tutor"). Each language is one audio sprite in `src/narration/` (`<lang>.mp3` + a
   manifest of clip offsets), and sentences are assembled from clips (e.g. *"Find the letter"* + *"B"*).
+  The recordings are slowed to 85% speed for small children (pitch kept; `TEMPO` in `scripts/build-narration.py`).
   If a sentence has no recording or the audio can't load, the device's built-in speech voice is used instead.
 * To re-record after changing text: `node scripts/narration-script.mjs` writes the recording script to
   `scripts/narration/`. Record each `*.prompt.txt` as one take (eleven_multilingual_v2), save it as `<take>.mp3`

@@ -59,7 +59,7 @@ export function stopNarration() {
 }
 
 /** Play clips back to back. Resolves when finished or interrupted. */
-export function playClips(ctx, dest, lang, parts, { gap = 0.06, rate = 1 } = {}) {
+export function playClips(ctx, dest, lang, parts, { gap = 0.15, rate = 1 } = {}) {
   stopNarration();
   const buf = buffers[lang];
   const m = SOURCES[lang].manifest;

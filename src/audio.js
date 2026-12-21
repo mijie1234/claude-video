@@ -186,7 +186,7 @@ function toUtterance(x) {
  * Uses the recorded ElevenLabs voice when every clip exists, otherwise the device's speech voice.
  * Returns a promise that resolves when done (or at once if the voice is off).
  */
-export async function speak(x, { l = lang(), rate = 0.92, pitch = 1.15, interrupt = true } = {}) {
+export async function speak(x, { l = lang(), rate = 0.8, pitch = 1.15, interrupt = true } = {}) {
   const ut = toUtterance(x);
   if (!state.data.voice || (!ut.text && !ut.parts)) return;
   if (ctx && ut.parts && hasClips(l, ut.parts)) {
