@@ -52,7 +52,7 @@ di **Netlify**, lihat Langkah 2B, tetapi anda hanya perlukan satu.)
 
    | Tetapan | Nilai |
    |---|---|
-   | Project name | `claude-video` (mesti sama dengan `name` dalam `wrangler.jsonc`) |
+   | Project name | `kidseducation` (mesti sama dengan `name` dalam `wrangler.jsonc`) |
    | Build command | `npm run build:site` |
    | Deploy command | `npx wrangler deploy` |
    | Branch | `claude/dreamy-hamilton-rck2ab` (atau `main` jika sudah digabungkan) |
@@ -62,7 +62,7 @@ di **Netlify**, lihat Langkah 2B, tetapi anda hanya perlukan satu.)
 4. **Settings → Variables and Secrets** (*pemboleh ubah masa jalan*, dipakai oleh `/unlock` dan `/play/`):
    `STRIPE_SECRET_KEY` (**Secret**), `UNLOCK_SECRET` (**Secret**), `STRIPE_PAYMENT_LINK_ID`, `SITE_EMAIL`.
 5. **Deployments → Retry / deploy semula** supaya pemboleh ubah baru berkuat kuasa. Laman anda di
-   `https://claude-video.NAMA-AKAUN.workers.dev` (boleh sambung domain sendiri di **Settings → Domains & Routes**).
+   `https://kidseducation.NAMA-AKAUN.workers.dev` (boleh sambung domain sendiri di **Settings → Domains & Routes**).
 6. Kembali ke Stripe dan tukar pautan *redirect* (Langkah 1.5) ke
    `https://ALAMAT-ANDA/unlock?session_id={CHECKOUT_SESSION_ID}`.
 
