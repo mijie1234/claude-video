@@ -18,8 +18,9 @@ dalam keluarga. Kemajuan dari demo dibawa terus ke versi penuh.
 Kanak-kanak tidak pernah nampak butang beli: dalam demo, kandungan berkunci menunjukkan *"Minta orang dewasa"*,
 dan pautan beli hanya muncul selepas soalan darab untuk orang dewasa.
 
-Anda perlukan: akaun **Stripe** (pembayaran) dan akaun **Netlify** (hosting, ada pelan percuma). Kedua-duanya
-percuma untuk dibuka; Stripe mengenakan yuran bagi setiap transaksi.
+Anda perlukan: akaun **Stripe** (pembayaran) dan akaun **Cloudflare** (hosting, pelan percuma memadai).
+Kedua-duanya percuma untuk dibuka; Stripe mengenakan yuran bagi setiap transaksi. (Kod yang sama juga berjalan
+di **Netlify**, lihat Langkah 2B, tetapi anda hanya perlukan satu.)
 
 ---
 
@@ -43,13 +44,22 @@ percuma untuk dibuka; Stripe mengenakan yuran bagi setiap transaksi.
 7. **Developers → API keys → Create restricted key:** beri kebenaran **Checkout Sessions: Read** sahaja.
    Salin kunci (`rk_test_...`). Jangan kongsi kunci ini dengan sesiapa.
 
-## Langkah 2: Netlify (hos laman)
+## Langkah 2: Cloudflare Pages (hos laman)
 
-1. Daftar di **netlify.com** menggunakan akaun GitHub anda.
-2. **Add new site → Import an existing project → GitHub →** pilih repositori `claude-video`, cawangan
-   `claude/dreamy-hamilton-rck2ab` (atau `main` jika anda sudah menggabungkannya).
-   Tetapan binaan diambil automatik dari `netlify.toml`.
-3. **Site configuration → Environment variables**, tambah:
+1. Daftar / log masuk di **dash.cloudflare.com**.
+2. **Workers & Pages → Create → Pages → Connect to Git →** sambung GitHub dan pilih repositori `claude-video`.
+   (Jika hanya nampak pilihan *Worker*, cari pautan kecil *"Looking to deploy Pages? Get started"*.)
+3. **Set up builds and deployments:**
+
+   | Tetapan | Nilai |
+   |---|---|
+   | Production branch | `claude/dreamy-hamilton-rck2ab` (atau `main` jika sudah digabungkan) |
+   | Framework preset | `None` |
+   | Build command | `npm run build:site` |
+   | Build output directory | `dist-site` |
+
+4. Buka **Environment variables (advanced)** di halaman yang sama (atau kemudian di
+   **Settings → Variables and Secrets**), dan tambah:
 
    | Nama | Nilai |
    |---|---|
@@ -64,9 +74,19 @@ percuma untuk dibuka; Stripe mengenakan yuran bagi setiap transaksi.
    | `SITE_EMAIL` | e-mel sokongan |
    | `SITE_PHONE` | (pilihan) telefon / WhatsApp |
 
-4. **Deploys → Trigger deploy → Deploy site.** Laman anda kini di `https://NAMA.netlify.app`
-   (boleh tukar nama, atau sambung domain sendiri di **Domain management**).
-5. Kembali ke Stripe dan pastikan pautan *redirect* (Langkah 1.5) menggunakan alamat ini.
+   Untuk `STRIPE_SECRET_KEY` dan `UNLOCK_SECRET`, pilih jenis **Secret** (disulitkan). Yang lain boleh *Text*.
+
+5. **Save and Deploy.** Laman anda kini di `https://NAMA.pages.dev` (boleh sambung domain sendiri di
+   **Custom domains**). Fungsi `/unlock` dan kunci `/play/` dibina automatik dari folder `functions/`.
+6. Kembali ke Stripe dan pastikan pautan *redirect* (Langkah 1.5) menggunakan alamat ini:
+   `https://NAMA.pages.dev/unlock?session_id={CHECKOUT_SESSION_ID}`
+7. Jika anda tukar pemboleh ubah selepas itu: **Deployments → … → Retry deployment** supaya ia berkuat kuasa.
+
+### Langkah 2B (alternatif): Netlify
+
+Repositori ini juga ada `netlify.toml`, `netlify/functions/` dan `netlify/edge-functions/`. Import repositori di
+**netlify.com → Add new site → Import an existing project**, tambah pemboleh ubah yang sama di
+**Site configuration → Environment variables**, kemudian *deploy*. Alamatnya `https://NAMA.netlify.app`.
 
 ## Langkah 3: Uji, kemudian buka kedai
 
@@ -75,7 +95,7 @@ percuma untuk dibuka; Stripe mengenakan yuran bagi setiap transaksi.
 2. Cuba buka `/play/` dalam tetingkap *incognito*: anda sepatutnya dihantar balik ke bahagian harga.
 3. Bila semuanya berfungsi: tukar Stripe ke **Live mode**, buat semula produk + Payment Link + kunci terhad
    dalam mod live, kemudian kemas kini `STRIPE_SECRET_KEY`, `STRIPE_PAYMENT_LINK_ID` dan `SITE_BUY_URL`
-   di Netlify, dan *deploy* semula.
+   di Cloudflare, dan *deploy* semula.
 
 ---
 
@@ -104,6 +124,6 @@ Ini bukan nasihat undang-undang. Sila sahkan dengan pihak berkenaan.
 - **Demo berjalan dalam pelayar.** Pengguna yang sangat mahir teknikal secara teori boleh mengubah demo untuk
   membuka semua kandungan. Ini biasa untuk permainan web berharga rendah. Versi penuh di `/play/` tetap
   dilindungi di pelayan.
-- **Kemas kini permainan:** tolak (*push*) perubahan ke GitHub; Netlify membina dan menerbitkan semula secara automatik.
+- **Kemas kini permainan:** tolak (*push*) perubahan ke GitHub; Cloudflare membina dan menerbitkan semula secara automatik.
 - **Uji di komputer sendiri:** isi butiran dalam fail `.env.site` (format `NAMA=nilai`), kemudian
-  `npm run build:site` dan buka `dist-site/`. (Tanpa Netlify, `/play/` tidak dikunci dan `/unlock` tidak berfungsi.)
+  `npm run build:site` dan buka `dist-site/`. Untuk menguji pembayaran juga: `npx wrangler pages dev dist-site` (letak pemboleh ubah dalam fail `.dev.vars`).

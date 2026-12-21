@@ -3,7 +3,7 @@
 //   /demo/       free demo edition of the game
 //   /play/       full game (served only with a purchase pass, see netlify/edge-functions/guard.js)
 //
-// Shop details come from environment variables (set them in Netlify, or in a local .env.site file):
+// Shop details come from environment variables (set them in Cloudflare Pages / Netlify, or in a local .env.site file):
 //   SITE_BUY_URL        your Stripe Payment Link, e.g. https://buy.stripe.com/...
 //   SITE_PRICE          price shown on the page, e.g. "RM 9.90" (must match the price in Stripe)
 //   SITE_BUSINESS_NAME  business / seller name          (required on Malaysian online shops)

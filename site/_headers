@@ -1,0 +1,8 @@
+# Cloudflare Pages response headers (Netlify gets the same from netlify.toml).
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/demo/assets/*
+  Cache-Control: public, max-age=31536000, immutable
