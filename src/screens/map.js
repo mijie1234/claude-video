@@ -52,10 +52,18 @@ export function mountMap(root, { go, params = {} }) {
       scene3d.setMode('map');
       offFrame?.();
       offFrame = scene3d.onFrame(() => {
+        // keep every label fully on screen (measure first, then move)
+        const portrait = window.innerWidth / window.innerHeight < 0.9;
+        const sizes = labels.map((lb) => [lb.offsetWidth, lb.offsetHeight]);
         labels.forEach((lb, i) => {
           const p = scene3d.islandScreenPos(i);
           if (!p) return;
-          lb.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, 0)`;
+          const [w, h] = sizes[i];
+          // on phones, nudge labels outward so they don't cover the island on the other side
+          const nudge = portrait ? Math.sign(p.x - window.innerWidth / 2) * w * 0.18 : 0;
+          const x = Math.max(8, Math.min(window.innerWidth - w - 8, p.x - w / 2 + nudge));
+          const y = Math.min(window.innerHeight - h - 10, p.y);
+          lb.style.transform = `translate(${x}px, ${y}px)`;
         });
       });
     } else {

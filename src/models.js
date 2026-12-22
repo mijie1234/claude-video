@@ -22,12 +22,29 @@ export function toon(color, extra) {
   const key = extra ? null : (color && color.isColor ? '#' + color.getHexString() : String(color));
   if (key && matCache.has(key)) return matCache.get(key);
   const m = new THREE.MeshToonMaterial({ color, gradientMap, ...(extra || {}) });
-  if (key) matCache.set(key, m);
+  if (key) { m.userData.shared = true; matCache.set(key, m); }
   return m;
 }
 
 export const EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Twemoji Mozilla","EmojiOne Color",sans-serif';
 export const UI_FONT = '"Baloo 2","Comic Sans MS","Chalkboard SE","Trebuchet MS",sans-serif';
+
+/** Free the GPU memory of an object that is gone for good. Cached resources (userData.shared) are kept. */
+export function disposeTree(root) {
+  root.traverse((o) => {
+    if (o.geometry && !o.isSprite && !o.geometry.userData.shared) o.geometry.dispose(); // all sprites share one geometry
+    if (!o.material) return;
+    const { map } = o.material;
+    if (map && !map.userData.shared) map.dispose();
+    if (!o.material.userData.shared) o.material.dispose();
+  });
+}
+
+/** Remove and free every child of a group. */
+export function clearGroup(group) {
+  group.children.forEach(disposeTree);
+  group.clear();
+}
 
 function mesh(geo, color, extra) {
   const m = new THREE.Mesh(geo, toon(color, extra));
@@ -68,6 +85,7 @@ export function blobShadow(radius = 0.6, opacity = 0.28) {
       g.fillStyle = grd;
       g.fillRect(0, 0, 128, 128);
     });
+    blobTex.userData.shared = true;
   }
   const m = new THREE.Mesh(
     new THREE.PlaneGeometry(radius * 2, radius * 2),
@@ -288,15 +306,18 @@ export function makeApple() {
   return g;
 }
 
-let ballTex = null;
+let ballMat = null;
 export function makeBall(colors) {
-  if (!ballTex) {
-    ballTex = canvasTexture(256, 128, (g) => {
+  if (!ballMat) {
+    const ballTex = canvasTexture(256, 128, (g) => {
       const cs = colors || ['#ff4d4d', '#ffffff', '#3d8bff', '#ffffff', '#ffd23f', '#ffffff'];
       cs.forEach((c, i) => { g.fillStyle = c; g.fillRect((i * 256) / cs.length, 0, 256 / cs.length + 1, 128); });
     });
+    ballTex.userData.shared = true;
+    ballMat = toon('#ffffff', { map: ballTex });
+    ballMat.userData.shared = true;
   }
-  const m = new THREE.Mesh(new THREE.SphereGeometry(0.5, 32, 20), toon('#ffffff', { map: ballTex }));
+  const m = new THREE.Mesh(new THREE.SphereGeometry(0.5, 32, 20), ballMat);
   return m;
 }
 
@@ -494,6 +515,7 @@ export function makeText(str, color = '#ff4d4d', size = 1) {
       bevelEnabled: true, bevelThickness: size * 0.06, bevelSize: size * 0.045, bevelSegments: 3,
     });
     geo.center();
+    geo.userData.shared = true;
     textGeoCache.set(key, geo);
   }
   return mesh(geo, color);

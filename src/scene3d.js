@@ -4,11 +4,12 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import {
   toon, Mascot, makeCloud, makeTree, makePine, makeHouse, makeLollipop, makeRocket, makePlanet, makeCastle,
   makePadlock, makeFlower, makeStar, makeText, makeEmojiTile, makeModel, makeShape, makeBalloon, canvasTexture,
-  blobShadow, wrapText, EMOJI_FONT, UI_FONT,
+  blobShadow, wrapText, disposeTree, clearGroup, EMOJI_FONT, UI_FONT,
 } from './models.js';
 
 const MAP_X = 80;    // map area offset
 const STAGE_X = -80; // activity stage offset
+const STUDIO_FRAME = 0.095; // seconds between frames when the 3D is only a background (about 10 per second)
 
 function easeInOut(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
 
@@ -19,6 +20,7 @@ class Scene3D {
     this.mode = 'menu';
     this.pickHandlers = { menu: null, map: null, stage: null };
     this.clock = new THREE.Clock();
+    this.lastFrame = 0;
   }
 
   init(canvas) {
@@ -171,7 +173,7 @@ class Scene3D {
   // ---------- main menu ----------
   buildMenu(items, onPick) {
     // items: [{id, label, emoji, color}]
-    this.menuGroup.clear();
+    clearGroup(this.menuGroup);
     this.menuButtons = [];
     this.pickHandlers.menu = onPick;
     items.forEach((it, i) => {
@@ -288,12 +290,12 @@ class Scene3D {
 
   buildIsland(theme, color, locked) {
     const g = new THREE.Group();
-    const grey = (c) => (locked ? new THREE.Color(c).lerp(new THREE.Color('#9aa0b0'), 0.7) : new THREE.Color(c));
-    const topColor = grey(color);
+    const soft = (c) => (locked ? new THREE.Color(c).lerp(new THREE.Color('#d5daea'), 0.5) : new THREE.Color(c));
+    const topColor = soft(color);
     const top = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.0, 0.5, 28), toon(topColor.getHex()));
     top.position.y = 0;
     g.add(top);
-    const rock = new THREE.Mesh(new THREE.ConeGeometry(2.0, 1.8, 28), toon(grey('#b08a5a').getHex()));
+    const rock = new THREE.Mesh(new THREE.ConeGeometry(2.0, 1.8, 28), toon(soft('#b08a5a').getHex()));
     rock.rotation.x = Math.PI;
     rock.position.y = -1.15;
     g.add(rock);
@@ -347,9 +349,8 @@ class Scene3D {
       default: break;
     }
     if (locked) {
-      // grey out decorations with a muted overlay material
-      const lockedMat = toon('#b9bccb');
-      deco.traverse((o) => { if (o.isMesh) o.material = lockedMat; });
+      // soften the decorations but keep their colours, so children can see what is waiting for them
+      deco.traverse((o) => { if (o.isMesh) o.material = toon(soft(o.material.color)); });
       const lock = makePadlock();
       lock.position.set(0, 2.4, 0.6);
       lock.scale.setScalar(1.1);
@@ -365,7 +366,7 @@ class Scene3D {
   /** worlds: [{id, theme, color, locked, current}] */
   buildMap(worlds, onPick) {
     this.pickHandlers.map = onPick;
-    this.islandGroup.clear();
+    clearGroup(this.islandGroup);
     this.islands = [];
     worlds.forEach((w, i) => {
       const isl = this.buildIsland(w.theme, w.color, w.locked);
@@ -392,13 +393,13 @@ class Scene3D {
     if (!this.islands) return;
     const portrait = (this.aspect || 1) < 0.9;
     const n = this.islands.length;
-    this.pathDots?.forEach((d) => this.mapGroup.remove(d));
+    this.pathDots?.forEach((d) => { this.mapGroup.remove(d); disposeTree(d); });
     this.pathDots = [];
     const pts = [];
     for (let i = 0; i < n; i++) {
       const k = i - (n - 1) / 2;
       const p = portrait
-        ? new THREE.Vector3((i % 2 === 0 ? -1.9 : 1.9), 0, -k * 4.6)
+        ? new THREE.Vector3((i % 2 === 0 ? -3.1 : 3.1), 0, -k * 6.4)
         : new THREE.Vector3(k * 5.2, 0, (i % 2 === 0 ? 1.4 : -1.4));
       pts.push(p);
       this.islands[i].position.copy(p);
@@ -436,8 +437,8 @@ class Scene3D {
     pts.forEach((p) => { extra.push(p.clone().add(new THREE.Vector3(-2.2, -1, 2.2)), p.clone().add(new THREE.Vector3(2.2, 3.6, -2.2))); });
     const center = pts.reduce((a, b) => a.add(b), new THREE.Vector3()).multiplyScalar(1 / pts.length);
     const portrait = (this.aspect || 1) < 0.9;
-    const dir = portrait ? new THREE.Vector3(0, 1.5, 0.75).normalize() : new THREE.Vector3(0, 1.0, 1.05).normalize();
-    const { pos, target } = this.fitPoints(extra, center, dir, { top: 0.16, bottom: 0.04 });
+    const dir = portrait ? new THREE.Vector3(0, 0.8, 1).normalize() : new THREE.Vector3(0, 1.0, 1.05).normalize();
+    const { pos, target } = this.fitPoints(extra, center, dir, { top: 0.16, bottom: portrait ? 0.09 : 0.04 });
     this.moveCamera(pos, target, animate ? 1.3 : 0);
   }
 
@@ -470,7 +471,7 @@ class Scene3D {
   }
 
   clearStage() {
-    this.stageItems.clear();
+    clearGroup(this.stageItems);
     this.stageList = [];
     this.stageFloaters = [];
   }
@@ -620,7 +621,7 @@ class Scene3D {
   labelItem(id, text, color = '#ff4d4d') {
     const o = this.stageObj(id);
     if (!o) return;
-    if (o.userData.label) { o.remove(o.userData.label); }
+    if (o.userData.label) { o.remove(o.userData.label); disposeTree(o.userData.label); }
     const tex = canvasTexture(128, 128, (c) => {
       c.fillStyle = '#ffffff';
       c.beginPath(); c.arc(64, 64, 58, 0, Math.PI * 2); c.fill();
@@ -830,6 +831,7 @@ class Scene3D {
     this.aspect = w / h;
     if (!this.renderer) return;
     this.renderer.setSize(w, h, false);
+    this.lastFrame = 0; // resizing blanks the canvas, so draw again at once
     this.camera.aspect = this.aspect;
     this.camera.updateProjectionMatrix();
     if (this.mode === 'menu') this.layoutMenu();
@@ -839,9 +841,12 @@ class Scene3D {
 
   // ---------- loop ----------
   tick() {
-    const dt = Math.min(this.clock.getDelta(), 0.05);
-    const t = this.clock.elapsedTime;
     const now = performance.now() / 1000;
+    const slow = this.mode === 'studio' && !this.camTween;
+    if (slow && now - this.lastFrame < STUDIO_FRAME) return;
+    this.lastFrame = now;
+    const dt = Math.min(this.clock.getDelta(), slow ? 0.15 : 0.05);
+    const t = this.clock.elapsedTime;
 
     for (const c of this.clouds) {
       c.position.x += c.userData.speed * dt;
@@ -951,7 +956,7 @@ class Scene3D {
         f.userData.vel.y -= 6 * dt;
         f.position.addScaledVector(f.userData.vel, dt);
         f.rotation.z += dt * 6;
-        if (f.userData.life <= 0) { this.stageItems.remove(f); this.stageFloaters.splice(i, 1); }
+        if (f.userData.life <= 0) { this.stageItems.remove(f); disposeTree(f); this.stageFloaters.splice(i, 1); }
       }
     }
 
